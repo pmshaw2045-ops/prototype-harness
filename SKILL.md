@@ -397,11 +397,13 @@ brief.md 已写好。其中有 N 处是我基于行业惯例推断的：
 
 **模式 B（React/Vite 工程）：**
 
-1. 复制脚手架：`cp -r templates/react-scaffold output/`
-2. 读取 DESIGN.md → 用 token 值替换 `tailwind.config.js` 中标注 `← REPLACE` 的占位值
-3. 读取 Checkpoint 1 选定的布局 → 替换 `src/App.jsx` 的布局结构
-4. 从 `interaction-patterns.html` 提取对应组件模式 → 写入 `src/components/*.jsx`
-5. `cd output && npm install`
+1. 复制脚手架：`cp -r templates/react-scaffold/ workspace/output/`
+2. 用 `plan/DESIGN.md` 中的 token 值更新 `tailwind.config.js` 的颜色/字体/间距/阴影
+3. 根据 Checkpoint 1 选定的布局，更新 `src/App.jsx`（顶部导航保留当前结构，侧边栏改为 flex 布局）
+4. 在 `src/pages/` 下逐页生成页面组件（参考 Home/List/Detail 模板格式）
+5. 在 `src/App.jsx` 的 `<Routes>` 中添加新页面的路由
+6. 共享组件（侧边栏/表格/按钮/弹窗）写入 `src/components/`
+7. `cd workspace/output && npm install && npm run dev` 验证可运行
 
 **验证（两个模式通用）**——**全程无需多模态模型**：
 
