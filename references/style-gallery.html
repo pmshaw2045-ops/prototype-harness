@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light dark">
+<title>prototype-harness 风格预览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,'PingFang SC','Microsoft YaHei',sans-serif;background:#f4f5f7;color:#1a1a2e;font-size:14px;padding:48px 40px 100px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-bottom:6px}
+.sub{font-size:15px;color:#6b7280;margin-bottom:48px;line-height:1.7;max-width:820px}
+.gallery{display:flex;flex-direction:column;gap:48px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);border:1px solid #e5e7eb}
+.card-hd{padding:20px 28px;border-bottom:1px solid #f3f4f6;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.card-hd-l h3{font-size:20px;font-weight:700;margin-bottom:4px}
+.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 10px;border-radius:12px;font-weight:600;letter-spacing:.02em}
+.tag-best{background:#ecfdf5;color:#059669}.tag-surface{background:#eff6ff;color:#2563eb}.tag-style{background:#fef3c7;color:#d97706}.tag-new{background:#fdf2f8;color:#db2777}.tag-dark{background:#f5f3ff;color:#7c3aed}
+.palette-section{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.palette{display:flex;gap:6px}
+.swatch{width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.06);flex-shrink:0}
+.theme-btn{width:32px;height:32px;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;flex-shrink:0}
+.theme-btn:hover{background:#f3f4f6;border-color:#9ca3af}
+.theme-btn.active{background:#1e293b;color:#fbbf24;border-color:#1e293b}
+.preview{height:460px;overflow:hidden;position:relative}
+.preview iframe{width:100%;height:100%;border:none}
+.meta{padding:14px 28px;font-size:13px;color:#6b7280;border-top:1px solid #f3f4f6;line-height:1.7}
+.motion-badge{font-size:10px;padding:2px 8px;border-radius:6px;background:#f0fdf4;color:#166534;font-weight:600;margin-left:6px}
+@media(max-width:800px){body{padding:16px 12px}.card-hd{padding:14px 18px}.preview{height:380px}}
+</style>
+</head>
+<body>
+<h1>&#x1F3A8; 设计风格预览</h1>
+<p class="sub">13 种 B 端设计风格，每种含完整 Design Token + 暗色模式 + 动效标注。<br>符合 <strong>prototype-harness</strong> 生产级标准：4.5:1 WCAG AA &middot; &ge;44px 触控区 &middot; 150-300ms 微交互 &middot; SVG 图标 &middot; 3 套字体系统。</p>
+
+<!-- ── Quick-Reference Decision Table ── -->
+<div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)">
+<div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:12px">&#x1F4CB; 快速对照：按 Surface 类型定位风格</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead><tr style="border-bottom:2px solid #e5e7eb;text-align:left">
+<th style="padding:6px 10px;color:#6b7280;font-weight:600;white-space:nowrap">Surface</th>
+<th style="padding:6px 10px;color:#6b7280;font-weight:600">首选</th>
+<th style="padding:6px 10px;color:#6b7280;font-weight:600">备选</th>
+<th style="padding:6px 10px;color:#6b7280;font-weight:600;white-space:nowrap">何时用</th>
+</tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Monitor 监控</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">数据看板</span></td><td style="padding:6px 10px">Dark Terminal / Financial Dashboard / Bento Grid</td><td style="padding:6px 10px;color:#6b7280">数据密集、实时刷新</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Operate 操作</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">Brutal Functional</span></td><td style="padding:6px 10px">Linear Minimal / Warm Enterprise</td><td style="padding:6px 10px;color:#6b7280">高频操作、效率优先</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Compare 对比</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">Swiss Minimal</span></td><td style="padding:6px 10px">数据看板 / Dark Terminal</td><td style="padding:6px 10px;color:#6b7280">信息密度高、需要并排对比</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Configure 配置</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">Soft Admin</span></td><td style="padding:6px 10px">Brutal Functional / Warm Enterprise</td><td style="padding:6px 10px;color:#6b7280">长时间使用、表单密集</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Decide 决策</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">数据看板</span></td><td style="padding:6px 10px">Ambient Depth / Dark Mode Pro</td><td style="padding:6px 10px;color:#6b7280">数据驱动判断、需要置信度</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Explore 探索</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">Soft Admin</span></td><td style="padding:6px 10px">Bento Grid / Modern SaaS / Notion Hybrid</td><td style="padding:6px 10px;color:#6b7280">浏览发现、知识库</td></tr>
+<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px;font-weight:600;white-space:nowrap">Command 命令</td><td style="padding:6px 10px"><span style="background:#f0f9ff;padding:2px 8px;border-radius:4px">Linear Minimal</span></td><td style="padding:6px 10px">AI-Native / Dark Terminal</td><td style="padding:6px 10px;color:#6b7280">键盘驱动、&#x2318;K 导航</td></tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top:14px;font-size:11px;color:#9ca3af">&#x1F4A1; 先按 Surface 定位 2-3 个候选 → 滚动到下方卡片对比暗色效果 → 做出选择。每个卡片有 &#x263E;/&#x2600; 切换按钮。</div>
+</div>
+
+<div class="gallery" id="gallery"></div>
+<script>
+var I={layout:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>',users:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>',key:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3"/></svg>',log:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>',settings:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>',home:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',barChart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',bell:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',edit:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',trash:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',sun:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',moon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',command:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>',sparkle:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',file:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>',clipboard:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',dollar:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',send:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',thumbsUp:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>',thumbsDown:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/><path d="M10 15V19a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/></svg>',ticket:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h9M8 18h11"/></svg>'};
+
+// ── Dark mode script (each iframe includes this via '+DS+') ──
+var DS='<script>(function(){var m=window.matchMedia("(prefers-color-scheme:dark)");var s=localStorage.getItem("ph-theme");if(s==="dark"||(!s&&m.matches))document.documentElement.setAttribute("data-theme","dark");window.addEventListener("message",function(e){if(e.data==="toggle-theme"){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d){document.documentElement.removeAttribute("data-theme");localStorage.setItem("ph-theme","light")}else{document.documentElement.setAttribute("data-theme","dark");localStorage.setItem("ph-theme","dark")}}});})()<\/script>';
+
+// ── Style Metadata ──
+var styles=
+[
+  {
+    "id": "swiss",
+    "name": "Swiss Minimal",
+    "scene": "企业管理后台",
+    "surface": "全部 Surface",
+    "font": "Inter 400-700",
+    "motion": "shadow-lift 150ms",
+    "new": false,
+    "colors": [
+      "#0f172a",
+      "#f8fafc",
+      "#e2e8f0",
+      "#3b82f6",
+      "#16a34a"
+    ],
+    "dark_colors": [
+      "#f8fafc",
+      "#0f172a",
+      "#334155",
+      "#60a5fa",
+      "#4ade80"
+    ],
+    "desc": "国际主义风格。高对比、网格系统、无衬线、零装饰。信息即界面，所有视觉元素只为信息层级服务。适合内部管理系统、数据平台。"
+  },
+  {
+    "id": "saas",
+    "name": "Modern SaaS",
+    "scene": "客户成功平台",
+    "surface": "全部 Surface",
+    "font": "Inter 400-600",
+    "motion": "scale 150ms",
+    "new": false,
+    "colors": [
+      "#6366f1",
+      "#fafbff",
+      "#e0e7ff",
+      "#818cf8",
+      "#f59e0b"
+    ],
+    "dark_colors": [
+      "#818cf8",
+      "#0f0d1a",
+      "#2d2950",
+      "#6366f1",
+      "#fbbf24"
+    ],
+    "desc": "现代 SaaS 风格。紫调主色 + 柔和圆角 + 精致阴影层级。卡片浮起、渐变点缀。适合客户门户、SaaS 产品管理。"
+  },
+  {
+    "id": "dashboard",
+    "name": "数据看板",
+    "scene": "运营大盘",
+    "surface": "Monitor",
+    "font": "Inter 400-700",
+    "motion": "bar-grow 400ms",
+    "new": false,
+    "colors": [
+      "#0c4a6e",
+      "#f0f9ff",
+      "#bae6fd",
+      "#0284c7",
+      "#10b981"
+    ],
+    "dark_colors": [
+      "#38bdf8",
+      "#0c1929",
+      "#1e3a5f",
+      "#0ea5e9",
+      "#34d399"
+    ],
+    "desc": "数据密度优先。深色顶栏 + KPI 磁贴 + 图表区。青蓝主色，3 秒可读数据。适合 BI 看板、实时监控大屏。"
+  },
+  {
+    "id": "dark",
+    "name": "Dark Terminal",
+    "scene": "运维监控",
+    "surface": "Monitor/Command",
+    "font": "JetBrains Mono 400-500",
+    "motion": "pulse-glow 2s",
+    "new": false,
+    "colors": [
+      "#0f172a",
+      "#1e293b",
+      "#334155",
+      "#60a5fa",
+      "#34d399"
+    ],
+    "dark_colors": [
+      "#0f172a",
+      "#1e293b",
+      "#334155",
+      "#60a5fa",
+      "#34d399"
+    ],
+    "desc": "深色主题 + 等宽字体。终端风格，低亮度护眼。蓝绿强调色。适合 DevOps、服务器监控。此风格天然暗色，toggle 无效。"
+  },
+  {
+    "id": "warm",
+    "name": "Warm Enterprise",
+    "scene": "内部协作",
+    "surface": "全部 Surface",
+    "font": "Inter 400-600",
+    "motion": "soft-scale 150ms",
+    "new": false,
+    "colors": [
+      "#1c1917",
+      "#faf9f6",
+      "#e7e5e4",
+      "#d97706",
+      "#78716c"
+    ],
+    "dark_colors": [
+      "#faf9f6",
+      "#1c1917",
+      "#44403c",
+      "#f59e0b",
+      "#a8a29e"
+    ],
+    "desc": "暖调企业风。暖灰底 + 琥珀强调色 + 圆角卡片。在 Swiss 基础上多一分人性温度。适合内部协作平台。"
+  },
+  {
+    "id": "ambient",
+    "name": "Ambient Depth",
+    "scene": "品牌 Portal/现代 SaaS",
+    "surface": "全部 Surface",
+    "font": "Space Grotesk 400-600",
+    "motion": "depth-lift 200ms",
+    "new": true,
+    "colors": [
+      "#FAFAF9",
+      "#FFFFFF",
+      "#18181B",
+      "#0EA5E9",
+      "#78716C"
+    ],
+    "dark_colors": [
+      "#09090B",
+      "#18181B",
+      "#FAFAFA",
+      "#38BDF8",
+      "#A1A1AA"
+    ],
+    "desc": "环境深度风格。微渐变背景 + 多层阴影 + 0.5px 极细描边。取代过气的 Glassmorphism——更微妙的光影层级。适合 Premium SaaS、品牌 Portal。"
+  },
+  {
+    "id": "brutal",
+    "name": "Brutal Functional",
+    "scene": "工单系统",
+    "surface": "Operate/Configure",
+    "font": "Inter 500-700",
+    "motion": "sharp-click 100ms",
+    "new": false,
+    "colors": [
+      "#000",
+      "#fff",
+      "#f5f5f5",
+      "#ff6b35",
+      "#0047ab"
+    ],
+    "dark_colors": [
+      "#fff",
+      "#000",
+      "#1a1a1a",
+      "#ff6b35",
+      "#60a5fa"
+    ],
+    "desc": "粗野功能优先。粗边框、高对比、无圆角。不修边幅但操作效率极高。适合工单、审批、高频操作工具。"
+  },
+  {
+    "id": "soft",
+    "name": "Soft Admin",
+    "scene": "知识库/CMS",
+    "surface": "Configure/Explore",
+    "font": "Inter 400-600",
+    "motion": "gentle-lift 200ms",
+    "new": false,
+    "colors": [
+      "#f0f4f8",
+      "#fff",
+      "#dde3ea",
+      "#4f6ef7",
+      "#e8ecf1"
+    ],
+    "dark_colors": [
+      "#0f172a",
+      "#1e293b",
+      "#334155",
+      "#818cf8",
+      "#1e293b"
+    ],
+    "desc": "柔和管理后台。微妙凹凸 + 蓝灰色调 + 舒适圆角。长时间使用无疲劳感。适合知识库、CMS。"
+  },
+  {
+    "id": "bento",
+    "name": "Bento Grid",
+    "scene": "Dashboard/产品首页",
+    "surface": "Monitor/Explore",
+    "font": "Outfit 500-700 + Work Sans",
+    "motion": "bento-lift 200ms",
+    "new": true,
+    "colors": [
+      "#F5F5F7",
+      "#FFFFFF",
+      "#1D1D1F",
+      "#0071E3",
+      "#86868B"
+    ],
+    "dark_colors": [
+      "#000000",
+      "#1C1C1E",
+      "#F5F5F7",
+      "#3B82F6",
+      "#98989D"
+    ],
+    "desc": "Apple 风格 Bento 不对称卡片网格。CSS Grid 非对称 span(1x1,2x1,2x2)、16-24px 圆角、subtle shadow。Modern Dashboard 的默认美学。"
+  },
+  {
+    "id": "linear",
+    "name": "Linear Minimal",
+    "scene": "项目管理/DevTools",
+    "surface": "Operate/Command",
+    "font": "Inter + JetBrains Mono",
+    "motion": "ghost-reveal 150ms",
+    "new": true,
+    "colors": [
+      "#FAFAFA",
+      "#FFFFFF",
+      "#0A0A0A",
+      "#5E6AD2",
+      "#6B7280"
+    ],
+    "dark_colors": [
+      "#0A0A0A",
+      "#141414",
+      "#FAFAFA",
+      "#818CF8",
+      "#A1A1AA"
+    ],
+    "desc": "Linear/Vercel 式键盘优先极简。0.5px 极细边框、ghost buttons、大量 tooltip。&#8984;K command palette。适合项目管理、Issue Tracker。"
+  },
+  {
+    "id": "ai",
+    "name": "AI-Native",
+    "scene": "AI Copilot/智能客服",
+    "surface": "Command/Operate",
+    "font": "Inter + JetBrains Mono",
+    "motion": "typing-dots pulse",
+    "new": true,
+    "colors": [
+      "#FAFBFF",
+      "#FFFFFF",
+      "#1E1B4B",
+      "#6366F1",
+      "#10B981"
+    ],
+    "dark_colors": [
+      "#0B0B1A",
+      "#1A1A2E",
+      "#E8E6F0",
+      "#818CF8",
+      "#34D399"
+    ],
+    "desc": "AI 原生对话界面。对话气泡 + 流式文本 + 三点脉冲 typing indicator + prompt 框。AI Purple #6366F1 主色。适合 AI Copilot、智能客服。"
+  },
+  {
+    "id": "darkpro",
+    "name": "Dark Mode Pro",
+    "scene": "所有场景暗色参考",
+    "surface": "全部 Surface",
+    "font": "Inter 400-600",
+    "motion": "subtle-shadow 200ms",
+    "new": true,
+    "colors": [
+      "#09090B",
+      "#18181B",
+      "#FAFAFA",
+      "#6366F1",
+      "#22C55E"
+    ],
+    "dark_colors": [
+      "#09090B",
+      "#18181B",
+      "#FAFAFA",
+      "#6366F1",
+      "#22C55E"
+    ],
+    "desc": "专业暗色模式参考。三层背景深度(bg/card/surface-raised)、低亮度语义色(亮度-15%)。天然暗色——所有亮色风格的暗色变体可参考此卡片的 token 映射规则。"
+  },
+  {
+    "id": "frosted",
+    "name": "Frosted Glass",
+    "scene": "侧边栏/Modal/Nav",
+    "surface": "全部 Surface",
+    "font": "Inter 400-600",
+    "motion": "frosted-blur 200ms",
+    "new": true,
+    "colors": [
+      "rgba(255,255,255,0.6)",
+      "rgba(255,255,255,0.08)",
+      "#18181B",
+      "#6366F1",
+      "rgba(255,255,255,0.15)"
+    ],
+    "dark_colors": [
+      "rgba(24,24,27,0.7)",
+      "rgba(255,255,255,0.04)",
+      "#FAFAFA",
+      "#818CF8",
+      "rgba(255,255,255,0.08)"
+    ],
+    "desc": "2026 精炼玻璃风格。backdrop-filter: blur(12px) + 极低透明度 + 微妙边框。不再用 2021 年的重 blur + 高饱和渐变——当前版本克制、轻量。仅用于侧边栏/Modal/浮动导航，不用于数据表格。配摄影背景效果最佳。"
+  },
+  {
+    "id": "fin",
+    "name": "Financial Dashboard",
+    "scene": "金融终端/实时监控",
+    "surface": "Monitor",
+    "font": "Inter + JetBrains Mono 400-700",
+    "motion": "ticker-pulse 2s",
+    "new": true,
+    "colors": [
+      "#00c853",
+      "#0b0e11",
+      "#141820",
+      "#ff5252",
+      "#fbbf24"
+    ],
+    "dark_colors": [
+      "#00e676",
+      "#0b0e11",
+      "#141820",
+      "#ff5252",
+      "#fbbf24"
+    ],
+    "desc": "Bloomberg 风格金融终端。暗底亮字、等宽数字、实时数据流、红涨绿跌。Dense data 密度对标专业交易终端，适合实时监控大屏、量化分析平台、交易所后台。天然暗色。"
+  },
+  {
+    "id": "notion",
+    "name": "Notion Hybrid",
+    "scene": "知识库/文档+数据融合",
+    "surface": "Explore / Configure",
+    "font": "Inter + JetBrains Mono 400-600",
+    "motion": "instant 0ms",
+    "new": true,
+    "colors": [
+      "#37352f",
+      "#fbfbfa",
+      "#e8e7e4",
+      "#2383e2",
+      "#9b9a97"
+    ],
+    "dark_colors": [
+      "#e8e7e4",
+      "#191919",
+      "#2f2f2f",
+      "#529ced",
+      "#9b9a97"
+    ],
+    "desc": "Notion 启示的文档+数据库混合型界面。极简表面、零阴影、3px 圆角、纯文字为主。Sidebar 有嵌套页面树、内联数据库视图。适合知识库、Wiki、项目管理、内嵌 BI 的产品形态。键盘优先、无装饰。"
+  }
+];
+
+function swissHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--text2:#64748b;--border:#e2e8f0;--accent:#3b82f6;--nav-bg:#fff;--hover:#f8fafc;--tag-bg:#f8fafc;--row-border:#f1f5f9}[data-theme=dark]{--bg:#0c0a09;--card:#1c1917;--text:#fafaf9;--text2:#a8a29e;--border:#292524;--accent:#60a5fa;--nav-bg:#1c1917;--hover:#292524;--tag-bg:#292524;--row-border:#292524}body{font:13px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:160px;background:var(--nav-bg);border-right:1px solid var(--border);padding:16px 0;flex-shrink:0}.logo{font-weight:700;font-size:14px;padding:0 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);padding:12px 18px 4px}.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;margin:1px 8px;border-radius:6px;cursor:pointer;color:var(--text2);font-size:12px;transition:all .15s}.nav-item:hover,.nav-item.active{background:var(--hover);color:var(--text)}.nav-item.active{font-weight:600;border-left:2px solid var(--text)}.main{flex:1;padding:24px 28px;overflow-y:auto}h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}.sub{font-size:12px;color:var(--text2);margin-bottom:20px}.tcard{background:var(--card);border:1px solid var(--border)}.th{display:grid;grid-template-columns:1fr 120px 120px 80px 80px;padding:10px 16px;background:var(--tag-bg);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}.tr{display:grid;grid-template-columns:1fr 120px 120px 80px 80px;padding:12px 16px;border-bottom:1px solid var(--row-border);align-items:center;transition:background .1s;cursor:pointer}.tr:hover{background:var(--hover)}.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}.badge{font-size:11px;padding:3px 8px;border-radius:12px;font-weight:500}.act{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);border-radius:6px;transition:all .12s}.act:hover{background:var(--border);color:var(--text)}</style></head><body><div class="sidebar"><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg> Admin</div><div class="sec-title">Manage</div><div class="nav-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>用户管理</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3"/></svg>角色权限</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>操作日志</div><div class="sec-title">System</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>系统设置</div></div><div class="main"><h2>用户管理</h2><p class="sub">共 1,284 名用户 · 最后同步 5 分钟前</p><div class="tcard"><div class="th"><span>名称</span><span>角色</span><span>时间</span><span>状态</span><span>操作</span></div><div class="tr"><span style="display:flex;align-items:center;gap:10px"><span class="av" style="background:#3b82f6">张</span><span><b>张明远</b><br><span style="font-size:11px;color:var(--text2)">zhang@co.cn</span></span></span><span style="font-size:12px">管理员</span><span style="font-size:12px;color:var(--text2)">2小时前</span><span class="badge" style="background:rgba(22,163,74,.15);color:#16a34a">活跃</span><span style="display:flex;gap:4px;justify-content:flex-end"><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span></span></div><div class="tr"><span style="display:flex;align-items:center;gap:10px"><span class="av" style="background:#8b5cf6">李</span><span><b>李思雨</b><br><span style="font-size:11px;color:var(--text2)">li@co.cn</span></span></span><span style="font-size:12px">编辑</span><span style="font-size:12px;color:var(--text2)">昨天</span><span class="badge" style="background:rgba(22,163,74,.15);color:#16a34a">活跃</span><span style="display:flex;gap:4px;justify-content:flex-end"><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span></span></div><div class="tr"><span style="display:flex;align-items:center;gap:10px"><span class="av" style="background:#f59e0b">王</span><span><b>王晓峰</b><br><span style="font-size:11px;color:var(--text2)">wang@co.cn</span></span></span><span style="font-size:12px">只读</span><span style="font-size:12px;color:var(--text2)">3天前</span><span class="badge" style="background:rgba(245,158,11,.15);color:#f59e0b">未活跃</span><span style="display:flex;gap:4px;justify-content:flex-end"><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span></span></div></div></div>\'+DS+\'</body></html>';}
+function saasHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#fafbff;--card:#fff;--text:#1e1b4b;--text2:#6b7280;--border:#e0e7ff;--accent:#6366f1;--accent2:#4f46e5;--green:#16a34a;--warn:#f59e0b}[data-theme=dark]{--bg:#0f0d1a;--card:#1a1730;--text:#e8e6f0;--text2:#9b97b8;--border:#2d2950;--accent:#818cf8;--accent2:#6366f1;--green:#34d399;--warn:#fbbf24}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:170px;background:var(--card);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column}.brand{padding:0 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}.brand-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#818cf8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:2px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s}.nav-item:hover{background:rgba(99,102,241,.06);color:var(--accent)}.nav-item.active{background:rgba(99,102,241,.08);color:var(--accent);font-weight:600}.user-widget{margin-top:auto;padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}.main{flex:1;padding:28px;overflow-y:auto}h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:2px}.subtitle{font-size:13px;color:var(--text2);margin-bottom:24px}.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:24px}.kpi-card{background:var(--card);border-radius:12px;padding:16px 18px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.03)}.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.kpi-value{font-size:26px;font-weight:700}.kpi-change{font-size:11px;margin-top:2px}.btn{padding:9px 18px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:background .15s}.btn:hover{background:var(--accent2)}</style></head><body><div class="sidebar"><div class="brand"><div class="brand-icon">A</div><div><div style="font-weight:700;font-size:14px">Atlas</div><div style="font-size:10px;color:var(--text2)">客户成功</div></div></div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>首页</span></div><div class="nav-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><span>客户全景</span></div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><span>健康度</span></div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>续约预警</span></div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg><span>设置</span></div><div class="user-widget"><div style="width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff;font-weight:600;font-size:11px;display:flex;align-items:center;justify-content:center">张</div><div style="font-size:12px;font-weight:500">张明远</div></div></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2>客户全景视图</h2><p class="subtitle">实时追踪 247 位企业客户</p></div><button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> 新增客户</button></div><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">总客户</div><div class="kpi-value">247</div></div><div class="kpi-card"><div class="kpi-label">健康</div><div class="kpi-value">182</div><div class="kpi-change" style="color:var(--green)">&uarr; 12%</div></div><div class="kpi-card"><div class="kpi-label">警告</div><div class="kpi-value">48</div><div class="kpi-change" style="color:var(--warn)">&uarr; 3</div></div><div class="kpi-card"><div class="kpi-label">续约率</div><div class="kpi-value">89%</div><div class="kpi-change" style="color:var(--green)">&uarr; 2.4pp</div></div></div></div>\'+DS+\'</body></html>';}
+function dashboardHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f0f9ff;--card:#fff;--text:#0c4a6e;--text2:#64748b;--text3:#94a3b8;--border:#bae6fd;--accent:#0284c7;--green:#10b981;--red:#ef4444;--header:#0c4a6e;--htext:#e0f2fe}[data-theme=dark]{--bg:#0c1929;--card:#12243a;--text:#e0f2fe;--text2:#94a3b8;--text3:#64748b;--border:#1e3a5f;--accent:#0ea5e9;--green:#34d399;--red:#f87171;--header:#0a1628;--htext:#bae6fd}body{font:13px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.header{background:var(--header);color:var(--htext);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0}.header b{color:#fff;font-size:14px}.dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}.main{flex:1;padding:20px 24px;overflow-y:auto}.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px}.kpi-card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.03)}.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.kpi-value{font-size:26px;font-weight:700;margin-bottom:2px}.chart-area{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}.chart-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}.chart-title{font-weight:600;margin-bottom:14px;font-size:13px}</style></head><body><div class="header"><div style="display:flex;align-items:center;gap:12px"><b>运营数据大盘</b><span class="dot"></span> 实时</div><div>2026-07-23 · 刷新 30s</div></div><div class="main"><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">GMV</div><div class="kpi-value">&yen;128.6K</div><div style="font-size:11px;color:var(--green)">&uarr; 12.4%</div></div><div class="kpi-card"><div class="kpi-label">订单</div><div class="kpi-value">2,847</div><div style="font-size:11px;color:var(--green)">&uarr; 8.2%</div></div><div class="kpi-card"><div class="kpi-label">客单价</div><div class="kpi-value">&yen;45.2</div><div style="font-size:11px;color:var(--red)">&darr; 2.1%</div></div><div class="kpi-card"><div class="kpi-label">转化率</div><div class="kpi-value">3.8%</div><div style="font-size:11px;color:var(--green)">&uarr; 0.5pp</div></div></div><div class="chart-area"><div class="chart-card"><div class="chart-title">每小时 GMV</div><div style="display:flex;align-items:flex-end;gap:8px;height:100px"><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:40%;cursor:pointer"></div><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:65%;cursor:pointer"></div><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:85%;cursor:pointer"></div><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:55%;cursor:pointer"></div><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:90%;cursor:pointer"></div><div style="flex:1;background:linear-gradient(180deg,var(--accent),#0ea5e9);border-radius:8px 8px 4px 4px;height:100%;cursor:pointer"></div></div></div><div class="chart-card"><div class="chart-title">渠道分布</div><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:60px">App</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:45%;height:100%;background:var(--accent);border-radius:3px"></div></div><span style="color:var(--accent);font-weight:600">45%</span></div><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:60px">Web</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:35%;height:100%;background:#0ea5e9;border-radius:3px"></div></div><span style="color:#0ea5e9;font-weight:600">35%</span></div><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:60px">小程序</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:20%;height:100%;background:#6366f1;border-radius:3px"></div></div><span style="color:#6366f1;font-weight:600">20%</span></div></div></div></div></div>\'+DS+\'</body></html>';}
+function darkHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root,[data-theme=dark]{--bg:#0f172a;--card:#1e293b;--text:#94a3b8;--text-bright:#e2e8f0;--text-dim:#64748b;--border:#334155;--accent:#60a5fa;--green:#34d399;--warn:#fbbf24;--header-bg:#0b1120;--radius:10px}body{font:12px \'JetBrains Mono\',monospace;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.top{background:var(--header-bg);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:16px;font-size:11px;flex-shrink:0}.logo{color:var(--accent);font-weight:700;font-size:13px}.tab{padding:4px 10px;border-radius:4px;cursor:pointer;color:var(--text);transition:all .12s}.tab:hover,.tab.active{color:var(--text-bright);background:var(--card)}.main{flex:1;display:grid;grid-template-columns:1.2fr .8fr;gap:14px;padding:14px 18px;overflow:hidden}.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;overflow-y:auto}.panel-title{font-weight:600;font-size:11px;color:var(--text-bright);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;gap:6px}.status-dot{width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px currentColor}.server-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(51,65,85,.4)}.server-name{color:var(--text-bright);width:90px;font-size:11px}.bar-track{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}.bar-fill{height:100%;border-radius:2px}.alert-item{padding:6px 10px;border-left:3px solid var(--warn);margin-bottom:6px;font-size:10px;background:rgba(251,191,36,.05);border-radius:0 6px 6px 0}</style></head><body><div class="top"><div class="logo">&diams; InfraWatch</div><div class="tab active">实时监控</div><div class="tab">告警 (2)</div><div class="tab">日志</div><div class="tab">配置</div></div><div class="main"><div class="panel"><div class="panel-title"><span class="status-dot" style="background:var(--green)"></span>服务器状态</div><div class="server-row"><span class="server-name">api-01</span><span style="font-size:10px">34%</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--green)"></div></div></div><div class="server-row"><span class="server-name">api-02</span><span style="font-size:10px">28%</span><div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--green)"></div></div></div><div class="server-row"><span class="server-name">worker-01</span><span style="font-size:10px">72%</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--warn)"></div></div></div><div class="server-row"><span class="server-name">worker-02</span><span style="font-size:10px">41%</span><div class="bar-track"><div class="bar-fill" style="width:41%;background:var(--green)"></div></div></div><div class="server-row"><span class="server-name">redis-01</span><span style="font-size:10px">15%</span><div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--green)"></div></div></div><div class="server-row"><span class="server-name">pg-master</span><span style="font-size:10px">56%</span><div class="bar-track"><div class="bar-fill" style="width:56%;background:var(--warn)"></div></div></div><div style="margin-top:14px;font-size:10px;color:var(--text-dim)">Uptime 99.97% · 30-day</div></div><div class="panel"><div class="panel-title">活跃告警</div><div class="alert-item"><span style="color:var(--warn);font-weight:600">WARN</span> worker-01 CPU &gt; 70%<br><span style="color:var(--text-dim)">14:32:05 · 持续 12min</span></div><div class="alert-item"><span style="color:var(--warn);font-weight:600">WARN</span> pg-master 连接池<br><span style="color:var(--text-dim)">14:28:41 · 持续 15min</span></div><div style="font-size:10px;color:var(--text-dim);margin-top:6px">最近 24h: 2 条活跃 · 8 条已解决</div></div></div>\'+DS+\'</body></html>';}
+function warmHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#faf9f6;--card:#fff;--text:#1c1917;--text2:#78716c;--border:#e7e5e4;--accent:#d97706;--green:#16a34a;--blue:#3b82f6}[data-theme=dark]{--bg:#1c1917;--card:#292524;--text:#faf9f6;--text2:#a8a29e;--border:#44403c;--accent:#f59e0b;--green:#34d399;--blue:#60a5fa}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:160px;background:var(--card);border-right:1px solid var(--border);padding:18px 0}.brand{padding:0 16px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:12px 16px 4px;color:var(--text2)}.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;margin:1px 8px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s}.nav-item:hover{background:rgba(217,119,6,.04);color:var(--accent)}.nav-item.active{background:rgba(217,119,6,.06);color:var(--accent);font-weight:600}.main{flex:1;padding:24px 28px;overflow-y:auto}h2{font-size:20px;font-weight:700;margin-bottom:2px}.subtitle{font-size:12px;color:var(--text2);margin-bottom:20px}.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:20px}.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}.kpi-label{font-size:11px;color:var(--text2);margin-bottom:4px}.kpi-value{font-size:24px;font-weight:700}.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.column{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}.col-title{font-weight:600;font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}.ct{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:6px;cursor:pointer;transition:all .15s}.ct:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(217,119,6,.08)}.ct-t{font-weight:500;font-size:12px;margin-bottom:4px}.ct-m{display:flex;justify-content:space-between;font-size:10px;color:var(--text2)}</style></head><body><div class="sidebar"><div class="brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Workspace</div><div class="sec-title">Projects</div><div class="nav-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>项目看板</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>任务列表</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>文件</div><div class="sec-title">Admin</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>成员</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>账单</div></div><div class="main"><h2>Q3 产品迭代</h2><p class="subtitle">Sprint 3 · 7月22日 — 8月5日</p><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">总任务</div><div class="kpi-value">24</div></div><div class="kpi-card"><div class="kpi-label">进行中</div><div class="kpi-value" style="color:var(--accent)">8</div></div><div class="kpi-card"><div class="kpi-label">待评审</div><div class="kpi-value" style="color:var(--blue)">3</div></div><div class="kpi-card"><div class="kpi-label">已完成</div><div class="kpi-value" style="color:var(--green)">13</div></div></div><div class="board"><div class="column"><div class="col-title">· 待开始</div><div class="ct"><div class="ct-t">客户健康度模型</div><div class="ct-m"><span style="color:#dc2626;font-weight:700">P1</span><span>5天 · 张</span></div></div></div><div class="column"><div class="col-title">· 进行中</div><div class="ct"><div class="ct-t">API 性能优化</div><div class="ct-m"><span style="color:#dc2626;font-weight:700">P1</span><span>60% · 张</span></div></div><div class="ct"><div class="ct-t">看板改版</div><div class="ct-m"><span style="color:#dc2626;font-weight:700">P1</span><span>30% · 李</span></div></div></div><div class="column"><div class="col-title">· 已完成</div><div class="ct"><div class="ct-t">SSO 单点登录</div><div class="ct-m"><span style="color:var(--text2)">P3</span><span>7/15 · 赵</span></div></div><div class="ct"><div class="ct-t">数据导出</div><div class="ct-m"><span style="color:var(--text2)">P3</span><span>7/12 · 王</span></div></div></div></div></div>\'+DS+\'</body></html>';}
+function ambientHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f5f0eb;--bg2:#ede4db;--card:rgba(255,255,255,.7);--card-border:rgba(0,0,0,.04);--text:#18181b;--text2:#78716c;--accent:#0ea5e9}[data-theme=dark]{--bg:#0c0a09;--bg2:#1c1917;--card:rgba(24,24,27,.85);--card-border:rgba(255,255,255,.06);--text:#fafafa;--text2:#a1a1aa;--accent:#38bdf8}body{font:14px \'Space Grotesk\',sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);display:flex;align-items:center;justify-content:center;height:460px;padding:30px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px;width:100%}.card{background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:16px;padding:22px;cursor:pointer;transition:all .3s ease;box-shadow:0 1px 2px rgba(0,0,0,.03)}.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.06)}[data-theme=dark] .card:hover{background:rgba(39,39,42,.9)}h3{font-size:17px;font-weight:600;margin-bottom:6px}p{font-size:12px;color:var(--text2);margin-bottom:14px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:11px;padding:4px 12px;background:rgba(0,0,0,.04);border-radius:20px;color:var(--text2)}[data-theme=dark] .chip{background:rgba(255,255,255,.06)}.badge{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}</style></head><body><div class="grid"><div class="card"><h3>客户全景</h3><p>实时追踪企业客户健康度</p><div class="chips"><span class="chip">247 客户</span><span class="chip">182 健康</span><span class="chip">48 预警</span></div></div><div class="card"><h3>续约预测</h3><p>ML 驱动的续约概率预测</p><div class="chips"><span class="chip">91% 准确率</span><span class="chip">45天提前</span><span class="chip">89% 续约率</span></div></div><div class="card"><h3>使用深度</h3><p>功能采纳分析</p><div class="chips"><span class="chip">12 维度</span><span class="chip">日更评分</span><span class="chip">自动预警</span></div></div><div class="card"><h3>生命周期</h3><p>Onboarding → Renewal</p><div class="chips"><span class="chip">完整旅程</span><span class="chip">转化漏斗</span><span class="chip">阶段管理</span></div></div></div><div class="badge">Atlas · Customer Intelligence</div>\'+DS+\'</body></html>';}
+function brutalHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f5f5f5;--text:#000;--border:#000;--accent:#ff6b35;--accent2:#0047ab;--white:#fff;--muted:#78716c}[data-theme=dark]{--bg:#0a0a0a;--text:#fff;--border:#fff;--accent:#ff6b35;--accent2:#60a5fa;--white:#0a0a0a;--muted:#a8a29e}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.top{background:var(--text);color:var(--bg);padding:14px 20px;display:flex;align-items:center;gap:16px;font-size:15px;font-weight:700}.top-btn{background:var(--bg);color:var(--text);border:2px solid var(--text);padding:8px 16px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;transition:all .1s}.top-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.main{flex:1;padding:16px 20px;overflow-y:auto}.ticket{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:2px solid var(--border);cursor:pointer;transition:background .1s}.ticket:hover{background:var(--white)}.ticket-bar{width:4px;height:32px;flex-shrink:0}.ticket-id{font-weight:700;font-size:13px;color:var(--muted);width:50px}.ticket-title{flex:1;font-size:14px;font-weight:500}.ticket-status{font-size:12px;font-weight:700;padding:4px 12px;border:2px solid;width:80px;text-align:center}.act{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);cursor:pointer;transition:all .1s}.act:hover{background:var(--text);color:var(--bg)}</style></head><body><div class="top"><span>TICKETS</span><span style="font-size:12px;font-weight:400;opacity:.6">12 open</span><div style="flex:1"></div><button class="top-btn">+ NEW</button></div><div class="main"><div class="ticket"><div class="ticket-bar" style="background:#ef4444"></div><div class="ticket-id">#1024</div><div class="ticket-title">API 响应超时</div><div class="ticket-status" style="color:var(--accent);border-color:var(--accent)">OPEN</div><div style="display:flex;gap:6px"><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div></div><div class="ticket"><div class="ticket-bar" style="background:#ef4444"></div><div class="ticket-id">#1023</div><div class="ticket-title">登录页 Safari 白屏</div><div class="ticket-status" style="color:var(--accent2);border-color:var(--accent2)">IN PROGRESS</div><div style="display:flex;gap:6px"><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div></div><div class="ticket"><div class="ticket-bar" style="background:#f59e0b"></div><div class="ticket-id">#1022</div><div class="ticket-title">批量导出需求</div><div class="ticket-status" style="color:var(--accent2);border-color:var(--accent2)">IN PROGRESS</div><div style="display:flex;gap:6px"><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div></div><div class="ticket"><div class="ticket-bar" style="background:#9ca3af"></div><div class="ticket-id">#1015</div><div class="ticket-title">知识库搜索优化</div><div class="ticket-status" style="color:var(--muted);border-color:var(--muted)">DONE</div><div style="display:flex;gap:6px"><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div><div class="act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div></div></div>\'+DS+\'</body></html>';}
+function softHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f0f4f8;--card:#fff;--text:#1e293b;--text2:#64748b;--border:#dde3ea;--accent:#4f6ef7}[data-theme=dark]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--text2:#94a3b8;--border:#334155;--accent:#818cf8}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:170px;background:var(--card);border-right:1px solid var(--border);padding:18px 0;box-shadow:2px 0 12px rgba(0,0,0,.03)}.brand{padding:0 18px 16px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);padding:12px 18px 4px}.nav-item{display:flex;align-items:center;gap:10px;padding:8px 18px;margin:1px 8px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s}.nav-item:hover,.nav-item.active{background:rgba(79,110,247,.05);color:var(--accent)}.nav-item.active{font-weight:600;box-shadow:inset 0 1px 3px rgba(0,0,0,.04)}.main{flex:1;padding:24px 28px;overflow-y:auto}h2{font-size:20px;font-weight:700;margin-bottom:20px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.dc{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.02);cursor:pointer;transition:all .2s ease}.dc:hover{box-shadow:0 8px 24px rgba(0,0,0,.08),0 0 0 1px rgba(79,110,247,.1);transform:translateY(-2px)}.dci{width:36px;height:36px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:16px;margin-bottom:10px}.dct{font-weight:600;font-size:13px;margin-bottom:4px}.dcm{display:flex;justify-content:space-between;font-size:11px;color:var(--text2)}.dctag{background:rgba(79,110,247,.08);color:var(--accent);padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600}</style></head><body><div class="sidebar"><div class="brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> Knowledge</div><div class="sec-title">Content</div><div class="nav-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>文档</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>分类</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h9M8 18h11"/></svg>标签</div><div class="sec-title">Settings</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>配置</div><div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>成员</div></div><div class="main"><h2>文档管理</h2><div class="grid"><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">产品需求文档</div><div class="dcm"><span class="dctag">PRD</span><span>2h 前</span></div></div><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">API 接口文档</div><div class="dcm"><span class="dctag">Tech</span><span>1d 前</span></div></div><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">用户操作手册</div><div class="dcm"><span class="dctag">Guide</span><span>3d 前</span></div></div><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">系统架构设计</div><div class="dcm"><span class="dctag">Arch</span><span>5d 前</span></div></div><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">发布说明 v2.14</div><div class="dcm"><span class="dctag">Release</span><span>1w 前</span></div></div><div class="dc"><div class="dci"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="dct">新人入职指南</div><div class="dcm"><span class="dctag">HR</span><span>2w 前</span></div></div></div></div>\'+DS+\'</body></html>';}
+
+// ── NEW Styles (v2) ──
+
+function bentoHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#F5F5F7;--card:#FFFFFF;--text:#1D1D1F;--text2:#86868B;--accent:#0071E3}[data-theme=dark]{--bg:#000000;--card:#1C1C1E;--text:#F5F5F7;--text2:#98989D;--accent:#3B82F6}body{font:14px Work Sans,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px;padding:24px 28px;overflow-y:auto}h1{font:26px Outfit,sans-serif;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}.subtitle{font-size:13px;color:var(--text2);margin-bottom:24px}.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:120px;gap:12px}.bento>*{background:var(--card);border-radius:18px;padding:18px;cursor:pointer;transition:all .2s ease;box-shadow:0 1px 3px rgba(0,0,0,.04);border:0.5px solid rgba(0,0,0,.06);display:flex;flex-direction:column;justify-content:space-between}.bento>*:hover{transform:scale(1.02);box-shadow:0 8px 30px rgba(0,0,0,.08)}.span2x1{grid-column:span 2}.span2x2{grid-column:span 2;grid-row:span 2}.span1x2{grid-row:span 2}.kpi-value{font:32px Outfit,sans-serif;font-weight:700;line-height:1}.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}.chart-bars{display:flex;align-items:flex-end;gap:6px;height:50px}.chart-bars div{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px}</style></head><body><h1>Product Dashboard</h1><p class="subtitle">Q3 2026 \u00b7 Key metrics at a glance</p><div class="bento"><div class="span2x1"><div class="kpi-label">Monthly Revenue</div><div class="kpi-value" style="color:var(--accent)">$128.6K</div><div style="font-size:12px;color:#34C759;margin-top:4px">\u2191 12.4% vs last month</div></div><div><div class="kpi-label">Active Users</div><div class="kpi-value" style="font-size:24px">2,847</div></div><div><div class="kpi-label">NPS Score</div><div class="kpi-value" style="font-size:24px">72</div></div><div class="span2x2"><div class="kpi-label">Revenue Trend</div><div class="chart-bars" style="flex:1;margin-top:8px"><div style="height:45%"></div><div style="height:60%"></div><div style="height:80%"></div><div style="height:55%"></div><div style="height:90%"></div><div style="height:100%"></div></div></div><div class="span1x2"><div class="kpi-label">Quick Actions</div><div style="display:flex;flex-direction:column;gap:8px"><div style="padding:8px 12px;border-radius:10px;background:var(--bg);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s" onmouseover="this.style.background=document.documentElement.style.getPropertyValue(\'--accent\');this.style.color=\'#fff\'" onmouseout="this.style.background=\'var(--bg)\';this.style.color=\'\'">New Project</div><div style="padding:8px 12px;border-radius:10px;background:var(--bg);font-size:12px;font-weight:500;cursor:pointer">View Reports</div><div style="padding:8px 12px;border-radius:10px;background:var(--bg);font-size:12px;font-weight:500;cursor:pointer">Settings</div></div></div></div>'+DS+'</body></html>';}
+
+function linearHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#FAFAFA;--card:#FFFFFF;--text:#0A0A0A;--text2:#6B7280;--border:rgba(0,0,0,.04);--accent:#5E6AD2}[data-theme=dark]{--bg:#0A0A0A;--card:#141414;--text:#FAFAFA;--text2:#A1A1AA;--border:rgba(255,255,255,.04);--accent:#818CF8}body{font:13px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.topbar{background:var(--card);border-bottom:0.5px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:12px;font-size:12px;flex-shrink:0;backdrop-filter:blur(12px)}.logo{font-weight:700;font-size:14px;color:var(--accent);display:flex;align-items:center;gap:6px}.kbd{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--bg);border:0.5px solid var(--border);color:var(--text2);font-family:JetBrains Mono,monospace}.main{flex:1;display:flex}.sidebar{width:48px;background:var(--card);border-right:0.5px solid var(--border);padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:4px}.side-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;color:var(--text2);transition:all .1s}.side-icon:hover,.side-icon.active{background:rgba(94,106,210,.08);color:var(--accent)}.content{flex:1;padding:20px 24px;overflow-y:auto}.issue{background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:6px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}.issue:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(94,106,210,.08)}.priority{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(239,68,68,.08);color:#EF4444}.status{font-size:10px;padding:2px 8px;border-radius:4px;color:var(--text2);background:var(--bg)}.title{font-weight:500;font-size:13px;flex:1}.id{font-size:11px;color:var(--text2);font-family:JetBrains Mono,monospace}</style></head><body><div class="topbar"><div class="logo">'+I.layout+'Linear</div><div style="flex:1"></div><span class="kbd">\u2318K</span><span style="font-size:11px;color:var(--text2)">Search</span></div><div class="main"><div class="sidebar"><div class="side-icon active">'+I.home+'</div><div class="side-icon">'+I.users+'</div><div class="side-icon">'+I.barChart+'</div><div class="side-icon">'+I.settings+'</div></div><div class="content"><div style="font-weight:600;font-size:15px;margin-bottom:16px">All issues <span style="font-size:11px;color:var(--text2);font-weight:400">24 open</span></div><div class="issue"><span class="priority">P1</span><span class="id">LIN-421</span><span class="title">API response timeout on /v2/users</span><span class="status">In Progress</span></div><div class="issue"><span class="priority">P1</span><span class="id">LIN-418</span><span class="title">Safari layout shift on dashboard</span><span class="status">In Review</span></div><div class="issue"><span class="priority">P2</span><span class="id">LIN-403</span><span class="title">Add CSV export to reports</span><span class="status">Todo</span></div><div class="issue"><span class="priority">P3</span><span class="id">LIN-389</span><span class="title">Dark mode polish</span><span class="status">Done</span></div></div></div>'+DS+'</body></html>';}
+
+function aiHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#FAFBFF;--bubble-user:#EEF2FF;--bubble-ai:#FFFFFF;--text:#1E1B4B;--text2:#6B7280;--accent:#6366F1;--green:#10B981;--border:rgba(0,0,0,.04)}[data-theme=dark]{--bg:#0B0B1A;--bubble-user:#1E1E3A;--bubble-ai:#1A1A2E;--text:#E8E6F0;--text2:#9B97B8;--accent:#818CF8;--green:#34D399;--border:rgba(255,255,255,.04)}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.header{background:var(--bubble-ai);border-bottom:0.5px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;flex-shrink:0}.ai-badge{font-size:10px;padding:2px 8px;border-radius:8px;background:rgba(99,102,241,.1);color:var(--accent);font-weight:600}.chat{flex:1;padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}.msg{max-width:85%;padding:12px 16px;border-radius:14px;font-size:13px;line-height:1.5}.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}.msg.ai{align-self:flex-start;background:var(--bubble-ai);border:0.5px solid var(--border);border-bottom-left-radius:4px}.typing{display:flex;gap:4px;padding:8px 16px}.typing span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}@keyframes pulse{0%,60%,100%{opacity:.2;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}.confidence{font-size:10px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(16,185,129,.1);color:var(--green);margin-top:6px}.prompt-bar{display:flex;gap:8px;padding:12px 20px;border-top:0.5px solid var(--border);background:var(--bubble-ai)}.prompt-input{flex:1;padding:10px 14px;border:0.5px solid var(--border);border-radius:12px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}.prompt-input:focus{border-color:var(--accent)}.send-btn{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}.send-btn:hover{background:#4F46E5}</style></head><body><div class="header">'+I.sparkle+' Atlas AI <span class="ai-badge">BETA</span></div><div class="chat"><div class="msg user">Show me Q3 customer health trends</div><div class="msg ai">Here\'s the health overview for Q3 2026:<br><br><b>\u2022 182 healthy</b> (74%)<br><b>\u2022 48 at risk</b> (19%)<br><b>\u2022 17 critical</b> (7%)<br><br>Top risk: <b>declining login frequency</b>.<div class="confidence">'+I.check+' 92% confidence \u00b7 12 dimensions</div></div><div class="msg user">Which accounts are at highest risk?</div><div class="typing"><span></span><span></span><span></span></div></div><div class="prompt-bar"><input class="prompt-input" placeholder="Ask about your customers..."><button class="send-btn">'+I.send+'</button></div>'+DS+'</body></html>';}
+
+function darkproHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root,[data-theme=dark]{--bg:#09090B;--card:#18181B;--raised:#27272A;--text:#FAFAFA;--text2:#A1A1AA;--text3:#71717A;--border:#27272A;--accent:#6366F1;--green:#22C55E;--warn:#F59E0B;--red:#EF4444}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:160px;background:var(--card);border-right:1px solid var(--border);padding:16px 0}.brand{font-weight:700;font-size:14px;padding:0 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);padding:14px 18px 4px}.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;margin:1px 8px;border-radius:6px;cursor:pointer;color:var(--text2);font-size:12px;transition:all .12s}.nav-item:hover{background:var(--raised);color:var(--text)}.nav-item.active{background:rgba(99,102,241,.1);color:var(--accent);font-weight:600}.main{flex:1;padding:24px 28px;overflow-y:auto}h2{font-size:20px;font-weight:700;margin-bottom:4px}.subtitle{font-size:12px;color:var(--text2);margin-bottom:20px}.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px}.kpi-card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border)}.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}.kpi-value{font-size:24px;font-weight:700}.tcard{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}.th{display:grid;grid-template-columns:1fr 100px 100px 80px;padding:10px 16px;background:var(--raised);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}.tr{display:grid;grid-template-columns:1fr 100px 100px 80px;padding:11px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:13px;cursor:pointer;transition:background .1s}.tr:hover{background:var(--raised)}.badge{font-size:10px;padding:3px 10px;border-radius:8px;font-weight:600}</style></head><body><div class="sidebar"><div class="brand">'+I.layout+' NightOwl</div><div class="sec-title">Main</div><div class="nav-item active">'+I.home+' Dashboard</div><div class="nav-item">'+I.users+' Users</div><div class="nav-item">'+I.barChart+' Analytics</div><div class="sec-title">Settings</div><div class="nav-item">'+I.settings+' Preferences</div></div><div class="main"><h2>Dashboard</h2><p class="subtitle">Welcome back \u00b7 Last login 2 hours ago</p><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">Active Projects</div><div class="kpi-value" style="color:var(--accent)">12</div></div><div class="kpi-card"><div class="kpi-label">Tasks Done</div><div class="kpi-value" style="color:var(--green)">847</div></div><div class="kpi-card"><div class="kpi-label">Pending</div><div class="kpi-value" style="color:var(--warn)">23</div></div><div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-value" style="color:var(--red)">3</div></div></div><div class="tcard"><div class="th"><span>Project</span><span>Status</span><span>Progress</span><span>Due</span></div><div class="tr"><span style="font-weight:500">API v2 Migration</span><span class="badge" style="background:rgba(34,197,94,.12);color:var(--green)">On Track</span><span>78%</span><span>Aug 15</span></div><div class="tr"><span style="font-weight:500">Dashboard Redesign</span><span class="badge" style="background:rgba(99,102,241,.12);color:var(--accent)">In Progress</span><span>45%</span><span>Aug 22</span></div><div class="tr"><span style="font-weight:500">SSO Integration</span><span class="badge" style="background:rgba(245,158,11,.12);color:var(--warn)">At Risk</span><span>30%</span><span>Aug 10</span></div></div></div>'+DS+'</body></html>';}
+
+function frostedHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--glass-bg:rgba(255,255,255,0.6);--glass-border:rgba(255,255,255,0.2);--text:#18181B;--text2:#52525B;--accent:#6366F1;--accent2:#4F46E5}[data-theme=dark]{--glass-bg:rgba(24,24,27,0.7);--glass-border:rgba(255,255,255,0.08);--text:#FAFAFA;--text2:#A1A1AA;--accent:#818CF8;--accent2:#6366F1}body{font:14px Inter,sans-serif;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 30%,#4338ca 60%,#6366f1 100%);color:var(--text);display:flex;height:460px}.sidebar{width:180px;background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-right:1px solid var(--glass-border);padding:20px 0;display:flex;flex-direction:column}.brand{padding:0 18px 20px;border-bottom:1px solid var(--glass-border);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;color:#fff}.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;margin:2px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.75);transition:all .12s}.nav-item:hover{background:rgba(255,255,255,.12);color:#fff}.nav-item.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600}.main{flex:1;padding:28px;overflow-y:auto}.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}.card{background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s ease}.card:hover{background:rgba(255,255,255,.75);transform:translateY(-1px)}[data-theme=dark] .card:hover{background:rgba(39,39,42,.85)}h2{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px}.subtitle{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:24px}.card h3{font-size:15px;font-weight:600;margin-bottom:4px}.card p{font-size:12px;color:var(--text2)}.floating-modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:16px;padding:24px;width:300px;box-shadow:0 20px 60px rgba(0,0,0,.15)}.modal-title{font-weight:700;font-size:16px;margin-bottom:12px;color:var(--text)}.modal-body{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.5}.modal-btn{padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:background .15s}.modal-btn.p{background:var(--accent);color:#fff}.modal-btn.p:hover{background:var(--accent2)}.modal-btn.s{background:rgba(0,0,0,.06);color:var(--text)}[data-theme=dark] .modal-btn.s{background:rgba(255,255,255,.06)}</style></head><body><div class="sidebar"><div class="brand">'+I.layout+' Prism</div><div class="nav-item active">'+I.home+' Dashboard</div><div class="nav-item">'+I.users+' Customers</div><div class="nav-item">'+I.barChart+' Analytics</div><div class="nav-item">'+I.settings+' Settings</div></div><div class="main"><h2>Customer Intelligence</h2><p class="subtitle">Frosted glass sidebar + cards on gradient bg</p><div class="card-grid"><div class="card"><h3>Health Score</h3><p>Overall 74% · +3.2pp vs Q2</p></div><div class="card"><h3>At Risk</h3><p>48 accounts need attention</p></div><div class="card"><h3>Renewal</h3><p>89% projected · 12 due this month</p></div><div class="card"><h3>NPS</h3><p>72 avg · top quartile</p></div></div><div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:8px">backdrop-filter: blur(12px) · rgba(255,255,255,0.6) · 仅用于侧边栏/卡片/Modal</div></div><div class="floating-modal"><div class="modal-title">Quick Action</div><div class="modal-body">Schedule a CSM touch for the 3 highest-risk accounts this week?</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="modal-btn s">Cancel</button><button class="modal-btn p">Schedule</button></div></div>'+DS+'</body></html>';}
+
+function finHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root,[data-theme=dark]{--bg:#0B0E11;--card:#141820;--raised:#1A1F26;--text:#E8EAED;--text2:#9AA0A6;--text3:#5E6369;--border:#1E2329;--green:#00C853;--red:#FF5252;--yellow:#FBBF24;--blue:#448AFF}body{font:13px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:460px}.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-shrink:0}.ticker{font:13px JetBrains Mono,monospace;color:var(--green)}.ticker.down{color:var(--red)}.main{flex:1;padding:14px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}.kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.kpi{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:12px 14px}.kpi-label{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}.kpi-val{font:22px JetBrains Mono,monospace;font-weight:700}.kpi-val.up{color:var(--green)}.kpi-val.down{color:var(--red)}.kpi-sub{font-size:10px;color:var(--text3);margin-top:2px}.tbl{background:var(--card);border:1px solid var(--border);border-radius:4px;overflow:hidden}.th{display:grid;grid-template-columns:80px 1fr 90px 80px 70px;padding:7px 14px;background:var(--raised);font-size:9px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}.tr{display:grid;grid-template-columns:80px 1fr 90px 80px 70px;padding:9px 14px;border-bottom:1px solid var(--border);align-items:center;font-size:12px}.tr:last-child{border-bottom:none}.tr .sym{font:12px JetBrains Mono,monospace;font-weight:600;color:var(--blue)}.tr .price{font:12px JetBrains Mono,monospace;font-weight:600}.tr .chg{font:11px JetBrains Mono,monospace}.chg.up{color:var(--green)}.chg.down{color:var(--red)}</style></head><body><div class="topbar"><span style="font-weight:700;font-size:13px">TRADING DASHBOARD</span><span class="ticker">S&P 5,847.32 +1.24%</span><span class="ticker down">VIX 14.28 -3.12%</span><span class="ticker">BTC 68,421 +0.87%</span></div><div class="main"><div class="kpi-row"><div class="kpi"><div class="kpi-label">PORTFOLIO VALUE</div><div class="kpi-val up">$2,847,392</div><div class="kpi-sub">+$124,832 (4.58%)</div></div><div class="kpi"><div class="kpi-label">DAY P&L</div><div class="kpi-val up">+$18,420</div><div class="kpi-sub">Win Rate: 68% · 14 trades</div></div><div class="kpi"><div class="kpi-label">BUYING POWER</div><div class="kpi-val">$842,100</div><div class="kpi-sub">Margin: 32% · Risk: Low</div></div></div><div class="tbl"><div class="th"><span>SYMBOL</span><span>NAME</span><span style="text-align:right">PRICE</span><span style="text-align:right">CHANGE</span><span style="text-align:right">VOL</span></div><div class="tr"><span class="sym">AAPL</span><span>Apple Inc.</span><span class="price" style="text-align:right">198.42</span><span class="chg up" style="text-align:right">+2.31%</span><span style="text-align:right;font:11px JetBrains Mono;color:var(--text2)">48.2M</span></div><div class="tr"><span class="sym">MSFT</span><span>Microsoft</span><span class="price" style="text-align:right">428.15</span><span class="chg up" style="text-align:right">+1.12%</span><span style="text-align:right;font:11px JetBrains Mono;color:var(--text2)">22.8M</span></div><div class="tr"><span class="sym">TSLA</span><span>Tesla Inc.</span><span class="price" style="text-align:right">242.80</span><span class="chg down" style="text-align:right">-3.42%</span><span style="text-align:right;font:11px JetBrains Mono;color:var(--text2)">84.1M</span></div><div class="tr"><span class="sym">NVDA</span><span>NVIDIA</span><span class="price" style="text-align:right">892.44</span><span class="chg up" style="text-align:right">+4.87%</span><span style="text-align:right;font:11px JetBrains Mono;color:var(--text2)">52.3M</span></div><div class="tr"><span class="sym">GOOGL</span><span>Alphabet</span><span class="price" style="text-align:right">175.21</span><span class="chg down" style="text-align:right">-0.84%</span><span style="text-align:right;font:11px JetBrains Mono;color:var(--text2)">18.7M</span></div></div></div>'+DS+'</body></html>';}
+
+function notionHTML(){return '<html><head><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#FBFBFA;--text:#37352F;--text2:#9B9A97;--text3:#C1C0BD;--border:#E8E7E4;--hover:#F1F0ED;--accent:#2383E2}[data-theme=dark]{--bg:#191919;--text:#E8E7E4;--text2:#9B9A97;--text3:#5E5E5C;--border:#2F2F2F;--hover:#252525;--accent:#529CED}body{font:14px Inter,sans-serif;background:var(--bg);color:var(--text);display:flex;height:460px}.sidebar{width:200px;background:var(--bg);border-right:1px solid var(--border);padding:12px 0;display:flex;flex-direction:column;font-size:13px}.sb-section{font-size:11px;font-weight:600;color:var(--text2);padding:8px 14px 4px}.sb-item{display:flex;align-items:center;gap:6px;padding:4px 14px;cursor:pointer;border-radius:3px;margin:0 4px;color:var(--text)}.sb-item:hover{background:var(--hover)}.sb-item .icon{width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:14px}.main{flex:1;padding:28px 36px;overflow-y:auto;max-width:600px}h1{font-size:28px;font-weight:700;margin-bottom:4px;letter-spacing:-.02em}.sub{font-size:13px;color:var(--text2);margin-bottom:24px}.db-view{border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:16px}.db-header{display:grid;grid-template-columns:1fr 100px 120px;padding:8px 12px;background:var(--hover);font-size:12px;font-weight:600;color:var(--text2)}.db-row{display:grid;grid-template-columns:1fr 100px 120px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;align-items:center}.db-row:last-child{border-bottom:none}.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px}.tag-green{background:#E8F5E9;color:#2E7D32}[data-theme=dark] .tag-green{background:#1B3A1B;color:#66BB6A}.tag-yellow{background:#FFF8E1;color:#F57F17}[data-theme=dark] .tag-yellow{background:#3A2E00;color:#FFD54F}.add-btn{font-size:12px;color:var(--text2);cursor:pointer;padding:6px;text-align:center}.add-btn:hover{background:var(--hover)}</style></head><body><div class="sidebar"><div class="sb-item" style="font-weight:700;margin-bottom:8px"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0"><path d="M218.83,103.77l-80-75.48a16,16,0,0,0-21.53,0L37.17,103.77A16,16,0,0,0,32,115.55V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V160h32v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V115.55A16,16,0,0,0,218.83,103.77Z"/></svg> Product Wiki</div><div class="sb-section">PAGES</div><div class="sb-item"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0;opacity:.5"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM152,88V44l44,44Z"/></svg> Getting Started</div><div class="sb-item"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0;opacity:.5"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM152,88V44l44,44Z"/></svg> API Reference</div><div class="sb-item" style="background:var(--hover);font-weight:500"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Q3 Product Roadmap</div><div class="sb-item"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0;opacity:.5"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM152,88V44l44,44Z"/></svg> Design System</div><div class="sb-section" style="margin-top:12px">DATABASES</div><div class="sb-item"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0;opacity:.5"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg> Tasks</div><div class="sb-item"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="margin-right:6px;flex-shrink:0;opacity:.5"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg> Customers</div></div><div class="main"><h1>Q3 Product Roadmap</h1><div class="sub">Updated Jul 23 · 12 items · Created by Product Team</div><div class="db-view"><div class="db-header"><span>Feature</span><span>Priority</span><span>Status</span></div><div class="db-row"><span>Customer Health Score v2</span><span>P1</span><span><span class="tag tag-green">In Progress</span></span></div><div class="db-row"><span>AI-powered renewal prediction</span><span>P0</span><span><span class="tag tag-green">In Progress</span></span></div><div class="db-row"><span>Multi-tenant SSO</span><span>P1</span><span><span class="tag tag-yellow">Planned</span></span></div><div class="db-row"><span>Custom dashboard builder</span><span>P2</span><span><span class="tag tag-yellow">Planned</span></span></div><div class="db-row"><span>API rate limiting</span><span>P1</span><span><span class="tag tag-green">Done</span></span></div><div class="add-btn">+ New</div></div></div>'+DS+'</body></html>';}
+
+var htmlFns=[swissHTML,saasHTML,dashboardHTML,darkHTML,warmHTML,ambientHTML,brutalHTML,softHTML,bentoHTML,linearHTML,aiHTML,darkproHTML,frostedHTML,finHTML,notionHTML];
+
+// ── Render ──
+function render(){
+  var g=document.getElementById('gallery');
+  styles.forEach(function(s,i){
+    var d=document.createElement('div');d.className='card';
+    var newBadge=s.new?'<span class="tag tag-new">NEW</span>':'';
+    var darkBadge=(s.id==='dark'||s.id==='darkpro')?'<span class="tag tag-dark">天然暗色</span>':'';
+    var motionBadge='<span class="motion-badge">'+s.motion+'</span>';
+    var h='<div class="card-hd"><div class="card-hd-l"><h3>'+('0'+(i+1)).slice(-2)+'. '+s.name+' '+newBadge+' '+darkBadge+'</h3><div class="tags"><span class="tag tag-best">'+s.scene+'</span><span class="tag tag-surface">'+s.surface+'</span><span class="tag tag-style">'+s.font+'</span></div>'+motionBadge+'</div><div class="palette-section"><div class="palette">'+s.colors.map(function(c){return'<div class="swatch" style="background:'+c+'" title="'+c+'"></div>'}).join('')+'</div>';
+    if(s.id!=='dark'&&s.id!=='darkpro'){
+      h+='<button class="theme-btn" data-idx="'+i+'" onclick="toggleTheme('+i+',this)" title="切换暗色模式">'+I.sun+'</button>';
+    }
+    h+='</div></div>';
+    var iframeId='iframe-'+i;
+    h+='<div class="preview"><iframe id="'+iframeId+'" srcdoc="'+htmlFns[i]().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'"></iframe></div>';
+    h+='<div class="meta">'+s.desc+'</div>';
+    d.innerHTML=h;g.appendChild(d);
+  });
+}
+function toggleTheme(idx,btn){
+  var iframe=document.getElementById('iframe-'+idx);
+  if(iframe&&iframe.contentWindow){iframe.contentWindow.postMessage('toggle-theme','*');}
+  var isDark=btn.classList.toggle('active');
+  btn.innerHTML=isDark?I.moon:I.sun;
+}
+render();
+</script>
+</body>
+</html>

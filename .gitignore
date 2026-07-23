@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# Workspace (prototype generation output — not part of the skill itself)
+workspace/
+
+# Archive (dry-run artifacts)
+_archive/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node (React scaffold)
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Env
+.env

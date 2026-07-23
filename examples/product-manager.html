@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>商品管理系统 — Prototype Harness</title>
+<style>
+/* ═════════ Modern SaaS Design System ═════════ */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-primary:#7c3aed;--c-primary-h:#6d28d9;--c-primary-l:#f5f3ff;
+  --c-bg:#f8fafc;--c-surface:#fff;
+  --c-t1:#0f172a;--c-t2:#64748b;--c-t3:#94a3b8;
+  --c-bd:#e2e8f0;--c-bd-l:#f1f5f9;
+  --c-success:#10b981;--c-warn:#f59e0b;--c-err:#ef4444;
+  --ff:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  --fs-xs:11px;--fs-sm:12.5px;--fs-b:13.5px;--fs-lg:15px;--fs-xl:18px;--fs-2xl:22px;
+  --fw-m:500;--fw-sb:600;--fw-b:700;
+  --r-sm:6px;--r-md:8px;--r-lg:10px;--r-xl:14px;--r-f:9999px;
+  --sp-sm:8px;--sp-md:12px;--sp-lg:16px;--sp-xl:20px;--sp-2xl:24px;--sp-3xl:32px;
+  --sh-sm:0 1px 2px rgba(0,0,0,.03);--sh-md:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04);
+  --sh-lg:0 4px 6px rgba(0,0,0,.04),0 12px 24px rgba(0,0,0,.06);
+  --sh-drawer:-8px 0 40px rgba(0,0,0,.10);
+  --sidebar-w:220px;--drawer-w:640px;
+}
+body{font-family:var(--ff);font-size:var(--fs-b);color:var(--c-t1);background:var(--c-bg);line-height:1.5;display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#1e1b4b 0%,#1a1a2e 100%);color:#cbd5e1;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sb-logo{padding:var(--sp-xl) var(--sp-lg);font-size:var(--fs-lg);font-weight:var(--fw-b);color:#f1f5f9;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:var(--sp-sm)}
+.sb-logo svg{color:var(--c-primary)}
+.sb-nav{flex:1;padding:var(--sp-md) 0}
+.sb-item{display:flex;align-items:center;gap:var(--sp-md);padding:10px var(--sp-lg);font-size:var(--fs-sm);color:#94a3b8;cursor:pointer;transition:all .15s;border-left:2px solid transparent;text-decoration:none;border-radius:0 var(--r-md) var(--r-md) 0;margin-right:var(--sp-sm)}
+.sb-item:hover{color:#e2e8f0;background:rgba(124,58,237,.08)}
+.sb-item.active{color:#e2e8f0;background:rgba(124,58,237,.15);border-left-color:var(--c-primary)}
+.sb-item svg{width:16px;height:16px;flex-shrink:0}
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--c-surface);border-bottom:1px solid var(--c-bd);padding:var(--sp-lg) var(--sp-2xl);display:flex;align-items:center;gap:var(--sp-md);position:sticky;top:0;z-index:50}
+.tb-title{font-size:var(--fs-xl);font-weight:var(--fw-sb)}
+.tb-bread{font-size:var(--fs-xs);color:var(--c-t3)}
+.content{padding:var(--sp-2xl);flex:1}
+.toolbar{display:flex;align-items:center;gap:var(--sp-md);margin-bottom:var(--sp-lg);flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:200px;max-width:360px}
+.search-box input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);outline:none;transition:border .15s;background:var(--c-surface)}
+.search-box input:focus{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l)}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--c-t3)}
+.filter-select{padding:8px 32px 8px 12px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);outline:none;background:var(--c-surface);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.filter-select:focus{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l)}
+.btn{padding:8px 16px;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:var(--fw-m);cursor:pointer;border:1px solid transparent;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--c-primary),#a78bfa);color:#fff;box-shadow:0 1px 3px rgba(124,58,237,.2)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--c-primary-h),var(--c-primary));box-shadow:0 2px 8px rgba(124,58,237,.3);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--c-t2);border-color:var(--c-bd)}
+.btn-ghost:hover{background:var(--c-bd-l);color:var(--c-t1)}
+.btn-danger{background:var(--c-err);color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-sm{padding:4px 10px;font-size:var(--fs-xs)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tbl-wrap{background:var(--c-surface);border-radius:var(--r-xl);border:1px solid var(--c-bd);overflow:hidden;box-shadow:var(--sh-md)}
+.tbl-wrap table{width:100%;border-collapse:collapse}
+.tbl-wrap th{text-align:left;padding:10px var(--sp-lg);font-size:var(--fs-xs);font-weight:var(--fw-sb);color:var(--c-t2);background:var(--c-bd-l);border-bottom:1px solid var(--c-bd);white-space:nowrap;user-select:none;cursor:pointer}
+.tbl-wrap th:hover{color:var(--c-t1)}
+.tbl-wrap th .sort-icon{font-size:10px;margin-left:4px;opacity:.4}
+.tbl-wrap th.sorted .sort-icon{opacity:1;color:var(--c-primary)}
+.tbl-wrap td{padding:10px var(--sp-lg);font-size:var(--fs-sm);border-bottom:1px solid var(--c-bd-l)}
+.tbl-wrap tr:last-child td{border-bottom:none}
+.tbl-wrap tbody tr{transition:background .1s}
+.tbl-wrap tbody tr:hover{background:var(--c-primary-l)}
+.tbl-wrap tbody tr.selected{background:var(--c-primary-l)}
+.tbl-wrap .chk-cell{width:40px;text-align:center}
+.badge{display:inline-block;padding:2px 8px;border-radius:var(--r-f);font-size:var(--fs-xs);font-weight:var(--fw-m)}
+.badge-draft{background:#fef3c7;color:#92400e}
+.badge-listed{background:#d1fae5;color:#065f46}
+.badge-unlisted{background:#fee2e2;color:#991b1b}
+.pg-wrap{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-md) var(--sp-lg);background:var(--c-surface);border-top:1px solid var(--c-bd);font-size:var(--fs-sm);color:var(--c-t2)}
+.pg-btns{display:flex;align-items:center;gap:4px}
+.pg-btn{padding:6px 10px;border:1px solid var(--c-bd);border-radius:var(--r-sm);font-size:var(--fs-xs);cursor:pointer;background:var(--c-surface);color:var(--c-t2);transition:all .1s}
+.pg-btn:hover:not(:disabled){border-color:var(--c-primary);color:var(--c-primary)}
+.pg-btn.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}
+.pg-btn:disabled{opacity:.3;cursor:not-allowed}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.3);z-index:200;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:var(--drawer-w);max-width:100%;background:var(--c-surface);box-shadow:var(--sh-drawer);z-index:201;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-lg) var(--sp-2xl);border-bottom:1px solid var(--c-bd);flex-shrink:0}
+.drawer-title{font-size:var(--fs-lg);font-weight:var(--fw-sb)}
+.drawer-close{width:32px;height:32px;border:none;background:transparent;cursor:pointer;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;color:var(--c-t2);transition:all .15s}
+.drawer-close:hover{background:var(--c-bd-l);color:var(--c-t1)}
+.drawer-body{flex:1;overflow-y:auto;padding:var(--sp-2xl)}
+.drawer-footer{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-md);padding:var(--sp-lg) var(--sp-2xl);border-top:1px solid var(--c-bd);flex-shrink:0}
+.form-section{margin-bottom:var(--sp-2xl)}
+.form-section-title{font-size:var(--fs-sm);font-weight:var(--fw-sb);color:var(--c-t1);margin-bottom:var(--sp-lg);padding-bottom:var(--sp-sm);border-bottom:1px solid var(--c-bd-l);display:flex;align-items:center;gap:var(--sp-sm)}
+.form-section-title::before{content:'';width:3px;height:14px;background:var(--c-primary);border-radius:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md) var(--sp-lg);margin-bottom:var(--sp-md)}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:var(--fs-xs);font-weight:var(--fw-m);color:var(--c-t2)}
+.form-label .req{color:var(--c-err);margin-left:2px}
+.form-input,.form-select,.form-textarea{padding:8px 12px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);font-family:var(--ff);outline:none;transition:border .15s;background:var(--c-surface)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l)}
+.form-textarea{resize:vertical;min-height:72px}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
+.form-hint{font-size:var(--fs-xs);color:var(--c-t3)}
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px;border:1px solid var(--c-bd);border-radius:var(--r-md);min-height:36px;align-items:center;cursor:text;transition:border .15s}
+.tag-input-wrap:focus-within{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l)}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:var(--c-primary-l);color:var(--c-primary);border-radius:var(--r-f);font-size:var(--fs-xs);font-weight:var(--fw-m)}
+.tag-chip .tag-rm{cursor:pointer;width:14px;height:14px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .1s}
+.tag-chip .tag-rm:hover{background:rgba(124,58,237,.2)}
+.tag-input{border:none;outline:none;font-size:var(--fs-sm);font-family:var(--ff);min-width:80px;flex:1;padding:2px 4px;background:transparent}
+.sku-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-md)}
+.sku-list{border:1px solid var(--c-bd);border-radius:var(--r-md);overflow:hidden}
+.sku-list table{width:100%;border-collapse:collapse}
+.sku-list th{text-align:left;padding:8px 10px;font-size:var(--fs-xs);font-weight:var(--fw-sb);color:var(--c-t2);background:var(--c-bd-l);border-bottom:1px solid var(--c-bd)}
+.sku-list td{padding:6px 10px;border-bottom:1px solid var(--c-bd-l);vertical-align:middle}
+.sku-list tr:last-child td{border-bottom:none}
+.sku-list .form-input,.sku-list .form-select{width:100%;padding:6px 8px;font-size:var(--fs-xs)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.modal-backdrop.open{opacity:1;visibility:visible}
+.modal{background:var(--c-surface);border-radius:var(--r-xl);box-shadow:var(--sh-lg);padding:var(--sp-2xl);max-width:400px;width:90%;text-align:center}
+.modal-icon{font-size:40px;margin-bottom:var(--sp-md)}
+.modal-msg{font-size:var(--fs-b);color:var(--c-t1);margin-bottom:var(--sp-xs)}
+.modal-sub{font-size:var(--fs-sm);color:var(--c-t2);margin-bottom:var(--sp-xl)}
+.modal-btns{display:flex;gap:var(--sp-md);justify-content:center}
+.empty-state{text-align:center;padding:var(--sp-3xl);color:var(--c-t2)}
+.empty-state svg{margin-bottom:var(--sp-lg);color:var(--c-t3)}
+.toast-ctr{position:fixed;top:20px;right:20px;z-index:400;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 16px;border-radius:var(--r-md);font-size:var(--fs-sm);box-shadow:var(--sh-md);animation:toastIn .3s ease;display:flex;align-items:center;gap:8px;max-width:360px}
+.toast-success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.toast-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.drawer-body::-webkit-scrollbar{width:6px}
+.drawer-body::-webkit-scrollbar-track{background:transparent}
+.drawer-body::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+</style>
+</head>
+<body>
+
+<datalist id="colorList">
+  <option value="黑色"><option value="白色"><option value="灰色"><option value="深蓝">
+  <option value="浅蓝"><option value="米白"><option value="驼色"><option value="炭灰">
+  <option value="藏青"><option value="红色"><option value="粉色"><option value="绿色">
+</datalist>
+<datalist id="sizeList">
+  <option value="XS"><option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL">
+  <option value="28"><option value="29"><option value="30"><option value="31"><option value="32"><option value="34">
+</datalist>
+
+<nav class="sidebar">
+  <div class="sb-logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+    MerchManager
+  </div>
+  <div class="sb-nav">
+    <a class="sb-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      商品管理
+    </a>
+    <span class="sb-item" data-toast="分类管理">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      分类管理
+    </span>
+    <span class="sb-item" data-toast="库存管理">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+      库存管理
+    </span>
+    <span class="sb-item" data-toast="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+      设置
+    </span>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="tb-title">商品管理</div>
+      <div class="tb-bread">商品中心 / 商品列表</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="搜索商品名称、品牌...">
+      </div>
+      <select class="filter-select" id="filterCategory">
+        <option value="">全部类目</option>
+        <option value="上衣">上衣</option>
+        <option value="裤装">裤装</option>
+        <option value="裙装">裙装</option>
+        <option value="外套">外套</option>
+        <option value="配饰">配饰</option>
+      </select>
+      <select class="filter-select" id="filterStatus">
+        <option value="">全部状态</option>
+        <option value="draft">草稿</option>
+        <option value="listed">已上架</option>
+        <option value="unlisted">已下架</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="btnBatchDelete" disabled>批量删除</button>
+      <button class="btn btn-primary" id="btnAdd">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        新增商品
+      </button>
+    </div>
+    <div class="tbl-wrap">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th class="chk-cell"><input type="checkbox" id="selectAll"></th>
+              <th class="sortable" data-sort="name">商品名称 <span class="sort-icon">⇅</span></th>
+              <th>品牌</th>
+              <th class="sortable" data-sort="category">类目 <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="basePrice">售价(元) <span class="sort-icon">⇅</span></th>
+              <th>SKU数</th>
+              <th>总库存</th>
+              <th>状态</th>
+              <th class="sortable" data-sort="updatedAt">更新时间 <span class="sort-icon">⇅</span></th>
+              <th style="width:120px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pg-wrap" id="pagination"></div>
+    </div>
+  </div>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-title" id="drawerTitle">新增商品</div>
+    <button class="drawer-close" id="drawerCloseBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-section">
+      <div class="form-section-title">SPU 基础信息</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 商品名称</label>
+          <input class="form-input" id="fName" placeholder="请输入商品名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 品牌</label>
+          <input class="form-input" id="fBrand" placeholder="请输入品牌">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 类目</label>
+          <select class="form-select" id="fCategory">
+            <option value="">请选择类目</option>
+            <option value="上衣">上衣</option>
+            <option value="裤装">裤装</option>
+            <option value="裙装">裙装</option>
+            <option value="外套">外套</option>
+            <option value="配饰">配饰</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 性别</label>
+          <select class="form-select" id="fGender">
+            <option value="">请选择</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+            <option value="通用">通用</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 适用季节</label>
+          <select class="form-select" id="fSeason" multiple style="height:auto;min-height:36px">
+            <option value="春季">春季</option>
+            <option value="夏季">夏季</option>
+            <option value="秋季">秋季</option>
+            <option value="冬季">冬季</option>
+          </select>
+          <span class="form-hint">⌘+点击多选</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 基准售价 (¥)</label>
+          <input class="form-input" id="fBasePrice" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">风格标签</label>
+          <div class="tag-input-wrap" id="tagWrap">
+            <input class="tag-input" id="tagInput" placeholder="输入标签后回车">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">商品详情</div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">主图 URL</label>
+          <input class="form-input" id="fImageUrl" placeholder="https://...">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">商品描述</label>
+          <textarea class="form-textarea" id="fDesc" placeholder="请输入商品描述、面料成分、尺码建议等..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="sku-header">
+        <div class="form-section-title" style="margin-bottom:0;border-bottom:none">SKU 规格管理</div>
+        <button class="btn btn-ghost btn-sm" id="btnAddSku">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          添加规格
+        </button>
+      </div>
+      <div class="sku-list">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%"><span class="req">*</span> 颜色</th>
+              <th style="width:22%"><span class="req">*</span> 尺码</th>
+              <th style="width:16%"><span class="req">*</span> 库存</th>
+              <th style="width:18%">SKU售价</th>
+              <th style="width:18%">条码</th>
+              <th style="width:4%"></th>
+            </tr>
+          </thead>
+          <tbody id="skuTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">上架状态</div>
+      <div class="form-row">
+        <div class="form-group">
+          <select class="form-select" id="fStatus">
+            <option value="draft">草稿</option>
+            <option value="listed">已上架</option>
+            <option value="unlisted">已下架</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="btn btn-ghost" id="btnCancel">取消</button>
+    <button class="btn btn-primary" id="btnSave">保存商品</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModalBg">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-msg" id="confirmMsg"></div>
+    <div class="modal-sub" id="confirmSub"></div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="btnConfirmCancel">取消</button>
+      <button class="btn btn-danger" id="btnConfirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-ctr" id="toastCtr"></div>
+
+<script>
+(function(){
+'use strict';
+
+var STORAGE_KEY = 'ph_product_data';
+var products = loadData();
+var currentPage = 1;
+var pageSize = 10;
+var sortField = 'updatedAt';
+var sortDir = 'desc';
+var editingId = null;
+var selectedIds = new Set();
+var pendingConfirm = null;
+var tagList = [];
+var formDirty = false;
+
+// ══ Seed Data ══
+function seedData() {
+  return [
+    {id:'spu_001',name:'轻薄羽绒服',brand:'波司登',category:'外套',season:['冬季','春秋'],gender:'女',styleTags:['通勤','简约'],imageUrl:'',description:'90%白鹅绒填充，轻薄保暖。立领设计，修身剪裁。',basePrice:899,status:'listed',skus:[{id:'sk_1',color:'黑色',size:'S',stock:45,price:899,barcode:'6901234567001'},{id:'sk_2',color:'黑色',size:'M',stock:120,price:899,barcode:'6901234567002'},{id:'sk_3',color:'黑色',size:'L',stock:80,price:899,barcode:'6901234567003'},{id:'sk_4',color:'米白',size:'M',stock:60,price:899,barcode:'6901234567004'},{id:'sk_5',color:'米白',size:'L',stock:35,price:899,barcode:'6901234567005'}],createdAt:'2026-06-15T10:30:00',updatedAt:'2026-07-20T14:22:00'},
+    {id:'spu_002',name:'高腰直筒牛仔裤',brand:'Levi\u2019s',category:'裤装',season:['春季','秋季','冬季'],gender:'通用',styleTags:['复古','休闲'],imageUrl:'',description:'经典五袋款，高腰直筒剪裁。100%棉质丹宁。',basePrice:599,status:'listed',skus:[{id:'sk_6',color:'深蓝',size:'28',stock:90,price:599,barcode:'6901234567011'},{id:'sk_7',color:'深蓝',size:'30',stock:150,price:599,barcode:'6901234567012'},{id:'sk_8',color:'浅蓝',size:'28',stock:70,price:599,barcode:'6901234567013'},{id:'sk_9',color:'浅蓝',size:'30',stock:110,price:599,barcode:'6901234567014'}],createdAt:'2026-06-20T08:00:00',updatedAt:'2026-07-19T09:15:00'},
+    {id:'spu_003',name:'真丝印花连衣裙',brand:'江南布衣',category:'裙装',season:['春季','夏季'],gender:'女',styleTags:['优雅','度假','碎花'],imageUrl:'',description:'100%桑蚕丝，数码印花。V领设计，A字裙摆。',basePrice:1299,status:'listed',skus:[{id:'sk_10',color:'蓝底碎花',size:'S',stock:25,price:1299,barcode:'6901234567021'},{id:'sk_11',color:'蓝底碎花',size:'M',stock:40,price:1299,barcode:'6901234567022'},{id:'sk_12',color:'粉底碎花',size:'S',stock:20,price:1299,barcode:'6901234567023'},{id:'sk_13',color:'粉底碎花',size:'M',stock:30,price:1299,barcode:'6901234567024'}],createdAt:'2026-07-01T11:00:00',updatedAt:'2026-07-18T16:30:00'},
+    {id:'spu_004',name:'纯棉圆领T恤',brand:'优衣库',category:'上衣',season:['春季','夏季','秋季'],gender:'通用',styleTags:['基础款','百搭'],imageUrl:'',description:'Supima棉，柔软亲肤。圆领设计，宽松版型。',basePrice:99,status:'listed',skus:[{id:'sk_14',color:'白色',size:'S',stock:300,price:99,barcode:'6901234567031'},{id:'sk_15',color:'白色',size:'M',stock:500,price:99,barcode:'6901234567032'},{id:'sk_16',color:'白色',size:'L',stock:400,price:99,barcode:'6901234567033'},{id:'sk_17',color:'黑色',size:'M',stock:350,price:99,barcode:'6901234567034'},{id:'sk_18',color:'灰色',size:'L',stock:200,price:99,barcode:'6901234567035'}],createdAt:'2026-07-05T09:00:00',updatedAt:'2026-07-17T10:00:00'},
+    {id:'spu_005',name:'羊毛混纺大衣',brand:'鄂尔多斯',category:'外套',season:['秋季','冬季'],gender:'男',styleTags:['商务','经典'],imageUrl:'',description:'70%羊毛+30%羊绒混纺。戗驳领设计，双排扣。',basePrice:2599,status:'draft',skus:[{id:'sk_19',color:'炭灰',size:'M',stock:0,price:2599,barcode:'6901234567041'},{id:'sk_20',color:'炭灰',size:'L',stock:0,price:2599,barcode:'6901234567042'},{id:'sk_21',color:'藏青',size:'L',stock:0,price:2599,barcode:'6901234567043'}],createdAt:'2026-07-22T15:00:00',updatedAt:'2026-07-22T15:00:00'}
+  ];
+}
+
+function loadData() {
+  try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch(e) {}
+  var d = seedData(); saveData(d); return d;
+}
+function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+// ══ Helpers ══
+function esc(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(iso) { if (!iso) return '-'; var d = new Date(iso); return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+// ══ Toast ══
+function toast(msg, type) {
+  var ctr = document.getElementById('toastCtr');
+  var el = document.createElement('div');
+  el.className = 'toast toast-' + (type || 'success');
+  el.textContent = msg;
+  ctr.appendChild(el);
+  setTimeout(function(){ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(function(){ el.remove(); },300); },2500);
+}
+
+// ══ Confirm Modal ══
+function showConfirm(msg, sub, cb) {
+  pendingConfirm = cb;
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmSub').textContent = sub || '';
+  document.getElementById('confirmModalBg').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmModalBg').classList.remove('open'); pendingConfirm = null; }
+function execConfirm() { if (pendingConfirm) { pendingConfirm(); closeConfirm(); } }
+
+// ══ Table Rendering ══
+function getFiltered() {
+  var q = (document.getElementById('searchInput').value || '').toLowerCase();
+  var cat = document.getElementById('filterCategory').value;
+  var st = document.getElementById('filterStatus').value;
+  return products.filter(function(p){
+    if (q && p.name.toLowerCase().indexOf(q)===-1 && p.brand.toLowerCase().indexOf(q)===-1) return false;
+    if (cat && p.category !== cat) return false;
+    if (st && p.status !== st) return false;
+    return true;
+  });
+}
+
+function getSorted(list) {
+  return list.slice().sort(function(a,b){
+    var va = a[sortField], vb = b[sortField];
+    if (sortField === 'updatedAt' || sortField === 'createdAt') { va = new Date(va).getTime(); vb = new Date(vb).getTime(); }
+    if (sortField === 'basePrice') { va = Number(va); vb = Number(vb); }
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return sortDir === 'asc' ? -1 : 1;
+    if (va > vb) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+}
+
+function renderTable() {
+  var filtered = getFiltered();
+  var sorted = getSorted(filtered);
+  var total = sorted.length;
+  var totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  var start = (currentPage - 1) * pageSize;
+  var page = sorted.slice(start, start + pageSize);
+  var tbody = document.getElementById('tableBody');
+
+  if (page.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><div>暂无匹配的商品</div></div></td></tr>';
+  } else {
+    tbody.innerHTML = page.map(function(p){
+      var totalStock = p.skus.reduce(function(s,sk){return s+sk.stock;},0);
+      var sl = {draft:'草稿',listed:'已上架',unlisted:'已下架'}[p.status];
+      var sc = 'badge-' + p.status;
+      var sel = selectedIds.has(p.id) ? ' selected' : '';
+      var chk = selectedIds.has(p.id) ? ' checked' : '';
+      return '<tr class="' + sel + '">' +
+        '<td class="chk-cell"><input type="checkbox"' + chk + ' data-id="' + p.id + '"></td>' +
+        '<td><strong>' + esc(p.name) + '</strong></td>' +
+        '<td>' + esc(p.brand) + '</td>' +
+        '<td>' + esc(p.category) + '</td>' +
+        '<td>&yen;' + p.basePrice.toLocaleString() + '</td>' +
+        '<td>' + p.skus.length + '</td>' +
+        '<td>' + totalStock + '</td>' +
+        '<td><span class="badge ' + sc + '">' + sl + '</span></td>' +
+        '<td style="font-size:var(--fs-xs);color:var(--c-t2)">' + fmtDate(p.updatedAt) + '</td>' +
+        '<td><button class="btn btn-ghost btn-sm btn-edit" data-id="' + p.id + '">编辑</button> ' +
+        '<button class="btn btn-ghost btn-sm btn-del" data-id="' + p.id + '" style="color:var(--c-err)">删除</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  var pg = document.getElementById('pagination');
+  if (total > 0) {
+    var pages = [];
+    for (var i=1;i<=totalPages;i++) pages.push(i);
+    pg.innerHTML = '<div>共 ' + total + ' 条，第 ' + currentPage + '/' + totalPages + ' 页</div>' +
+      '<div class="pg-btns">' +
+      '<button class="pg-btn" data-page="1"' + (currentPage===1?' disabled':'') + '>\u00AB</button>' +
+      '<button class="pg-btn" data-page="' + (currentPage-1) + '"' + (currentPage===1?' disabled':'') + '>\u2039</button>' +
+      pages.filter(function(i){return i===1||i===totalPages||Math.abs(i-currentPage)<=1;}).map(function(i,idx,arr){
+        var h = (idx>0&&arr[idx-1]!==i-1) ? '<span style="padding:6px 4px;color:var(--c-t3)">\u2026</span>' : '';
+        h += '<button class="pg-btn' + (i===currentPage?' active':'') + '" data-page="' + i + '">' + i + '</button>';
+        return h;
+      }).join('') +
+      '<button class="pg-btn" data-page="' + (currentPage+1) + '"' + (currentPage===totalPages?' disabled':'') + '>\u203A</button>' +
+      '<button class="pg-btn" data-page="' + totalPages + '"' + (currentPage===totalPages?' disabled':'') + '>\u00BB</button>' +
+      '</div>';
+  } else {
+    pg.innerHTML = '<div style="padding:8px 0">共 0 条</div>';
+  }
+
+  document.getElementById('btnBatchDelete').disabled = selectedIds.size === 0;
+  updateSortHeaders();
+  rebindTableEvents();
+}
+
+function updateSortHeaders() {
+  document.querySelectorAll('.sortable').forEach(function(th){
+    var field = th.dataset.sort;
+    th.classList.toggle('sorted', field === sortField);
+    var icon = th.querySelector('.sort-icon');
+    if (icon) icon.textContent = field === sortField ? (sortDir==='asc'?'\u2191':'\u2193') : '\u21C5';
+  });
+}
+
+// ══ Event Delegation ══
+function rebindTableEvents() {
+  // Checkbox handling
+  document.querySelectorAll('#tableBody input[type="checkbox"]').forEach(function(cb){
+    cb.onclick = function(e){
+      e.stopPropagation();
+      var id = this.dataset.id;
+      if (this.checked) selectedIds.add(id); else selectedIds.delete(id);
+      document.getElementById('selectAll').checked = false;
+      renderTable();
+    };
+  });
+  // Edit buttons
+  document.querySelectorAll('.btn-edit').forEach(function(btn){
+    btn.onclick = function(){ openDrawer(this.dataset.id); };
+  });
+  // Delete buttons
+  document.querySelectorAll('.btn-del').forEach(function(btn){
+    btn.onclick = function(){
+      var id = this.dataset.id;
+      var p = products.find(function(x){return x.id===id;});
+      showConfirm('确定删除「' + (p?p.name:'') + '」？', '此操作不可撤销', function(){
+        products = products.filter(function(x){return x.id!==id;});
+        selectedIds.delete(id);
+        saveData(products);
+        toast('商品已删除');
+        currentPage = 1;
+        renderTable();
+      });
+    };
+  });
+}
+
+// ══ Sort ══
+document.querySelectorAll('.sortable').forEach(function(th){
+  th.onclick = function(){
+    var field = this.dataset.sort;
+    if (sortField === field) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else { sortField = field; sortDir = 'asc'; }
+    currentPage = 1;
+    renderTable();
+  };
+});
+
+// ══ Pagination ══
+document.getElementById('pagination').addEventListener('click', function(e){
+  var btn = e.target.closest('.pg-btn');
+  if (btn && !btn.disabled) { currentPage = parseInt(btn.dataset.page); renderTable(); }
+});
+
+// ══ Select All ══
+document.getElementById('selectAll').onclick = function(){
+  if (this.checked) getFiltered().forEach(function(p){ selectedIds.add(p.id); });
+  else selectedIds.clear();
+  renderTable();
+};
+
+// ══ Batch Delete ══
+document.getElementById('btnBatchDelete').onclick = function(){
+  var count = selectedIds.size;
+  if (count === 0) return;
+  showConfirm('确定删除选中的 ' + count + ' 件商品？', '此操作不可撤销', function(){
+    var ids = Array.from(selectedIds);
+    products = products.filter(function(p){ return ids.indexOf(p.id) === -1; });
+    selectedIds.clear();
+    saveData(products);
+    toast('已删除 ' + count + ' 件商品');
+    currentPage = 1;
+    renderTable();
+  });
+};
+
+// ══ Search / Filter ══
+document.getElementById('searchInput').addEventListener('input', function(){ currentPage=1; renderTable(); });
+document.getElementById('filterCategory').addEventListener('change', function(){ currentPage=1; renderTable(); });
+document.getElementById('filterStatus').addEventListener('change', function(){ currentPage=1; renderTable(); });
+
+// ══ Confirm Modal buttons ══
+document.getElementById('btnConfirmCancel').onclick = closeConfirm;
+document.getElementById('btnConfirmOk').onclick = execConfirm;
+
+// ══ Drawer ══
+document.getElementById('btnAdd').onclick = function(){ openDrawer(); };
+document.getElementById('btnCancel').onclick = function(){ closeDrawer(); };
+document.getElementById('drawerCloseBtn').onclick = function(){ closeDrawer(); };
+document.getElementById('drawerBackdrop').onclick = function(){ closeDrawer(); };
+
+function openDrawer(id) {
+  editingId = id || null;
+  tagList = [];
+  document.getElementById('drawerTitle').textContent = id ? '编辑商品' : '新增商品';
+  document.getElementById('fName').value = '';
+  document.getElementById('fBrand').value = '';
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fGender').value = '';
+  var seasonSel = document.getElementById('fSeason');
+  for (var i=0;i<seasonSel.options.length;i++) seasonSel.options[i].selected = false;
+  document.getElementById('fBasePrice').value = '';
+  document.getElementById('fImageUrl').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fStatus').value = 'draft';
+  document.getElementById('tagWrap').querySelectorAll('.tag-chip').forEach(function(c){c.remove();});
+  document.getElementById('tagInput').value = '';
+  document.getElementById('skuTableBody').innerHTML = '';
+
+  if (id) {
+    var p = products.find(function(x){return x.id===id;});
+    if (p) {
+      document.getElementById('fName').value = p.name;
+      document.getElementById('fBrand').value = p.brand;
+      document.getElementById('fCategory').value = p.category;
+      document.getElementById('fGender').value = p.gender;
+      for (var i=0;i<seasonSel.options.length;i++) seasonSel.options[i].selected = p.season.indexOf(seasonSel.options[i].value) >= 0;
+      document.getElementById('fBasePrice').value = p.basePrice;
+      document.getElementById('fImageUrl').value = p.imageUrl || '';
+      document.getElementById('fDesc').value = p.description || '';
+      document.getElementById('fStatus').value = p.status;
+      tagList = p.styleTags.slice();
+      renderTags();
+      p.skus.forEach(function(sk){ addSkuRow(sk); });
+    }
+  } else {
+    addSkuRow(); addSkuRow();
+  }
+
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  formDirty = false;
+}
+
+function closeDrawer(force) {
+  if (!force && formDirty) {
+    showConfirm('有未保存的内容，确定关闭？', '', function(){ closeDrawer(true); });
+    return;
+  }
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  document.body.style.overflow = '';
+  editingId = null;
+  formDirty = false;
+}
+
+// Form dirty tracking
+document.getElementById('drawer').addEventListener('input', function(e){
+  if (e.target.closest('.drawer-body')) formDirty = true;
+});
+document.getElementById('drawer').addEventListener('change', function(e){
+  if (e.target.closest('.drawer-body')) formDirty = true;
+});
+
+// ══ Tags ══
+document.getElementById('tagInput').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    var val = this.value.trim();
+    if (val && tagList.indexOf(val)===-1) { tagList.push(val); renderTags(); }
+    this.value = '';
+  }
+  if (e.key === 'Backspace' && this.value === '' && tagList.length > 0) {
+    tagList.pop(); renderTags();
+  }
+});
+
+function renderTags() {
+  var wrap = document.getElementById('tagWrap');
+  wrap.querySelectorAll('.tag-chip').forEach(function(c){c.remove();});
+  tagList.forEach(function(t,i){
+    var chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = esc(t) + '<span class="tag-rm" data-idx="' + i + '">\u00D7</span>';
+    wrap.insertBefore(chip, document.getElementById('tagInput'));
+  });
+  document.getElementById('tagWrap').addEventListener('click', function(e){
+    var rm = e.target.closest('.tag-rm');
+    if (rm) { tagList.splice(parseInt(rm.dataset.idx), 1); renderTags(); }
+  });
+}
+
+// ══ SKU Rows ══
+document.getElementById('btnAddSku').onclick = function(){ addSkuRow(); };
+
+function addSkuRow(data) {
+  var sk = data || {id:'sk_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),color:'',size:'',stock:'',price:'',barcode:''};
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="form-input" value="' + esc(sk.color) + '" placeholder="选择或输入颜色" list="colorList"></td>' +
+    '<td><input class="form-input" value="' + esc(sk.size) + '" placeholder="选择或输入尺码" list="sizeList"></td>' +
+    '<td><input class="form-input" type="number" value="' + sk.stock + '" placeholder="0" min="0"></td>' +
+    '<td><input class="form-input" type="number" value="' + sk.price + '" placeholder="同基准价" min="0" step="0.01"></td>' +
+    '<td><input class="form-input" value="' + esc(sk.barcode) + '" placeholder="13位条码"></td>' +
+    '<td><button class="btn btn-ghost btn-sm sku-rm" style="color:var(--c-err)">\u00D7</button></td>';
+  tr.dataset.skuId = sk.id;
+  tr.querySelector('.sku-rm').onclick = function(){ this.closest('tr').remove(); };
+  document.getElementById('skuTableBody').appendChild(tr);
+}
+
+// ══ Save ══
+document.getElementById('btnSave').onclick = function(){
+  var saveBtn = this;
+  var originalHTML = saveBtn.innerHTML;
+  saveBtn.innerHTML = '保存中\u2026';
+  saveBtn.disabled = true;
+
+  var name = document.getElementById('fName').value.trim();
+  var brand = document.getElementById('fBrand').value.trim();
+  var category = document.getElementById('fCategory').value;
+  var gender = document.getElementById('fGender').value;
+  var season = Array.from(document.getElementById('fSeason').selectedOptions).map(function(o){return o.value;});
+  var basePrice = parseFloat(document.getElementById('fBasePrice').value);
+  var imageUrl = document.getElementById('fImageUrl').value.trim();
+  var desc = document.getElementById('fDesc').value.trim();
+  var status = document.getElementById('fStatus').value;
+
+  function restore(){ saveBtn.innerHTML = originalHTML; saveBtn.disabled = false; }
+
+  if (!name) { restore(); toast('请输入商品名称','error'); return; }
+  if (!brand) { restore(); toast('请输入品牌','error'); return; }
+  if (!category) { restore(); toast('请选择类目','error'); return; }
+  if (!gender) { restore(); toast('请选择性别','error'); return; }
+  if (season.length === 0) { restore(); toast('请选择适用季节','error'); return; }
+  if (isNaN(basePrice) || basePrice < 0) { restore(); toast('请输入有效的基准售价','error'); return; }
+
+  var skuRows = document.getElementById('skuTableBody').querySelectorAll('tr');
+  if (skuRows.length === 0) { restore(); toast('请至少添加一个 SKU 规格','error'); return; }
+
+  var skus = [];
+  try {
+    skuRows.forEach(function(tr){
+      var inputs = tr.querySelectorAll('input');
+      var color = inputs[0].value.trim();
+      var size = inputs[1].value.trim();
+      var stock = parseInt(inputs[2].value) || 0;
+      var price = inputs[3].value ? parseFloat(inputs[3].value) : basePrice;
+      var barcode = inputs[4].value.trim();
+      if (!color) throw new Error('SKU 颜色不能为空');
+      if (!size) throw new Error('SKU 尺码不能为空');
+      skus.push({id:tr.dataset.skuId,color:color,size:size,stock:stock,price:price,barcode:barcode});
+    });
+  } catch(e) { restore(); toast(e.message,'error'); return; }
+
+  var now = new Date().toISOString();
+  var productData = {
+    id: editingId || 'spu_'+Date.now(),
+    name:name,brand:brand,category:category,season:season,gender:gender,
+    styleTags:tagList.slice(),imageUrl:imageUrl,description:desc,basePrice:basePrice,status:status,
+    skus:skus,
+    createdAt: editingId ? (products.find(function(p){return p.id===editingId;}) || {}).createdAt || now : now,
+    updatedAt: now
+  };
+
+  if (editingId) {
+    var idx = products.findIndex(function(p){return p.id===editingId;});
+    if (idx >= 0) { products[idx] = productData; toast('商品已更新'); }
+  } else {
+    products.unshift(productData);
+    toast('商品已创建');
+  }
+
+  saveData(products);
+  formDirty = false;
+  closeDrawer(true);
+  currentPage = 1;
+  renderTable();
+};
+
+// ══ Sidebar dead links ══
+document.querySelectorAll('.sb-item[data-toast]').forEach(function(el){
+  el.style.cursor = 'pointer';
+  el.addEventListener('click', function(){ toast(el.dataset.toast + ' — 功能开发中'); });
+});
+
+// ══ Init ══
+renderTable();
+
+})();
+</script>
+</body>
+</html>

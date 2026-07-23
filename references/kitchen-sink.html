@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>prototype-harness · Kitchen Sink</title>
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;background:#0f172a;color:#e2e8f0}
+.hero{text-align:center;padding:64px 24px 40px;max-width:900px;margin:0 auto}
+.hero h1{font-size:42px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,#a78bfa,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:16px;color:#94a3b8;line-height:1.7;max-width:640px;margin:12px auto 28px}
+.hero .stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.hero .stat{text-align:center}.hero .stat-num{font-size:32px;font-weight:800;color:#f1f5f9}.hero .stat-label{font-size:12px;color:#64748b;margin-top:2px}
+.controls{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ctrl-label{font-size:10px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.08em}
+.ctrl-select{padding:6px 26px 6px 10px;border:1px solid #334155;border-radius:6px;font-size:12px;background:#1e293b;color:#e2e8f0;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;outline:none}
+.ctrl-select:focus{border-color:#7c3aed}.ctrl-divider{width:1px;height:18px;background:#334155;margin:0 2px}
+.rec-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(52,211,153,.15);color:#34d399;font-weight:600;white-space:nowrap}
+.preview{padding:28px 20px 60px;max-width:1280px;margin:0 auto}
+.preview-frame{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px -10px rgba(0,0,0,.5);min-height:700px}
+.preview-frame iframe{width:100%;height:800px;border:none;display:block}
+.footer{text-align:center;padding:40px;color:#475569;font-size:12px}.footer a{color:#7c3aed;text-decoration:none}
+@media(max-width:768px){.hero h1{font-size:28px}.hero .stats{gap:20px}.controls{gap:6px}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Prototype Harness</h1>
+  <p>六种场景 · 六套风格 · 精准配对 · 多页路由<br>所有效果由单个 Skill 自动生成，零外部依赖</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">15</div><div class="stat-label">设计风格</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">B 端场景</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">多页模式</div></div>
+    <div class="stat"><div class="stat-num">42</div><div class="stat-label">SVG 图标</div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <span class="ctrl-label">场景</span>
+  <select class="ctrl-select" id="sceneSelect" onchange="onSceneChange()">
+    <option value="customer">客户成功工作台</option>
+    <option value="orders">订单管理</option>
+    <option value="analytics">数据分析看板</option>
+    <option value="permissions">权限配置</option>
+    <option value="kanban">项目看板</option>
+    <option value="finance">金融终端</option>
+    <option value="aicopilot">AI 客户助手</option>
+    <option value="agentflow">Agent 工作流</option>
+  </select>
+  <span class="rec-badge" id="recBadge">推荐：Modern SaaS · 侧边栏</span>
+  <span class="ctrl-divider"></span>
+  <span class="ctrl-label">风格</span>
+  <select class="ctrl-select" id="styleSelect" onchange="updatePreview()"></select>
+  <span class="ctrl-divider"></span>
+  <span class="ctrl-label">布局</span>
+  <select class="ctrl-select" id="layoutSelect" onchange="updatePreview()">
+    <option value="sidebar">侧边栏主导</option>
+    <option value="topnav">顶部导航</option>
+  </select>
+</div>
+
+<div class="preview">
+  <div class="preview-frame" id="previewFrame"></div>
+</div>
+
+<div class="footer">
+  prototype-harness v2.1 · MIT · <a href="https://github.com/pmshaw2045-ops/prototype-harness">GitHub</a>
+</div>
+
+<script>
+/* ══ Helpers ══ */
+function esc(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function badge(t,c){return '<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;'+c+'">'+t+'</span>'}
+function kpiCard(tk,lb,vl,sub,clr){
+  return '<div style="background:'+tk.s+';border:1px solid '+tk.bd+';border-radius:'+tk.r+';padding:15px;box-shadow:'+tk.sh+'">'+
+    '<div style="font-size:11px;color:'+tk.t2+';margin-bottom:6px">'+lb+'</div>'+
+    '<div style="font-size:26px;font-weight:700;color:'+(clr||tk.p)+'">'+vl+'</div>'+
+    '<div style="font-size:11px;color:'+tk.t2+';margin-top:4px">'+sub+'</div></div>'
+}
+function svg(d,w,h){return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 256 256" fill="currentColor" style="flex-shrink:0">'+d+'</svg>'}
+var I={
+  home:svg('<path d="M218.83 103.77l-80-75.48a16 16 0 0 0-21.53 0L37.17 103.77A16 16 0 0 0 32 115.55V208a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48h32v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V115.55a16 16 0 0 0-13.17-11.78Z"/>',14,14),
+  plus:svg('<path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/>',16,16),
+  search:svg('<path d="M229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/>',14,14),
+  gear:svg('<path d="M128 80a48 48 0 1 0 48 48 48.05 48.05 0 0 0-48-48Zm0 80a32 32 0 1 1 32-32 32 32 0 0 1-32 32Z"/><path d="M216 128a8 8 0 0 0-5.9-7.84l-19.5-3.91a68.42 68.42 0 0 0-10.38-17.25l10.72-16.59a8 8 0 0 0-1.24-10.38l-16-16a8 8 0 0 0-10.38-1.24L149 61.41a68.42 68.42 0 0 0-17.25-10.38l3.91-19.5a8 8 0 0 0-6.36-9.21l-22.53-4.55a8 8 0 0 0-9.21 6.36l-3.91 19.5a68.42 68.42 0 0 0-17.25 10.38L59 42.69a8 8 0 0 0-10.38 1.24l-16 16a8 8 0 0 0-1.24 10.38l10.72 16.59a68.42 68.42 0 0 0-10.38 17.25l-19.5-3.91A8 8 0 0 0 5.9 107.71l-1 1.13a8 8 0 0 0 1 11.32l1-.88a68.42 68.42 0 0 0 10.38 17.25l-10.72 16.59a8 8 0 0 0 1.24 10.38l16 16a8 8 0 0 0 10.38 1.24l16.59-10.72a68.42 68.42 0 0 0 17.25 10.38l-3.91 19.5a8 8 0 0 0 6.36 9.21l22.53 4.55a8 8 0 0 0 9.21-6.36l3.91-19.5a68.42 68.42 0 0 0 17.25-10.38l16.59 10.72a8 8 0 0 0 10.38-1.24l16-16a8 8 0 0 0 1.24-10.38l-10.72-16.59a68.42 68.42 0 0 0 10.38-17.25l19.5 3.91A8 8 0 0 0 216 128Z"/><path d="M128 160a32 32 0 1 1 32-32 32 32 0 0 1-32 32Z"/>',14,14),
+  users:svg('<path d="M117.25 157.92a60 60 0 1 0-66.5 0A95.83 95.83 0 0 0 3.53 195.63a8 8 0 1 0 13.4 8.74 80 80 0 0 1 134.14 0 8 8 0 0 0 13.4-8.74A95.83 95.83 0 0 0 117.25 157.92ZM40 108a44 44 0 1 1 44 44A44.05 44.05 0 0 1 40 108Z"/><circle cx="168" cy="88" r="8" fill="none" stroke="currentColor" stroke-width="16"/>',14,14),
+  chart:svg('<path d="M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16ZM160 48h40v152h-40Zm-56 48h40v104h-40Zm-56 48h40v56H48Z"/>',14,14),
+  trending:svg('<path d="M240 56v64a8 8 0 0 1-16 0V75.31l-82.34 82.35a8 8 0 0 1-11.32 0L96 123.31l-66.34 66.35a8 8 0 0 1-11.32-11.32l72-72a8 8 0 0 1 11.32 0L136 140.69 212.69 64H168a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Z"/>',14,14),
+  mail:svg('<path d="M224 56H32a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h192a16 16 0 0 0 16-16V72a8 8 0 0 0-16 8v8l-96 59.48L32 88v-8a8 8 0 1 0-16 0v80a8 8 0 0 0 8 8h192a8 8 0 0 0 8-8V88a8 8 0 0 0-16 0v8l-96 59.48Z"/>',14,14),
+  bell:svg('<path d="M221.8 175.94C216.25 166.38 208 139.33 208 104a80 80 0 1 0-160 0c0 35.34-8.26 62.38-13.81 71.94A16 16 0 0 0 48 200h40.81a40 40 0 0 0 78.38 0H208a16 16 0 0 0 13.8-24.06ZM128 216a24 24 0 0 1-22.62-16h45.24A24 24 0 0 1 128 216ZM48 184c7.7-13.24 16-43.92 16-80a64 64 0 1 1 128 0c0 36.05 8.28 66.73 16 80Z"/>',14,14),
+  calendar:svg('<path d="M208 32h-24V24a8 8 0 0 0-16 0v8H88V24a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16ZM72 48v8a8 8 0 0 0 16 0V48h80v8a8 8 0 0 0 16 0V48h24v32H48V48Zm136 160H48V96h160v112Z"/>',14,14),
+  check:svg('<path d="M229.66 77.66l-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69 218.34 66.34a8 8 0 0 1 11.32 11.32Z"/>',14,14),
+  clipboard:svg('<path d="M168 144a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm-8 40H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16Zm56-136v152a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h36.26a44 44 0 0 1 71.48 0H200a16 16 0 0 1 16 16ZM128 24a28 28 0 0 0-27.71 24H56v152h144V48h-44.29A28 28 0 0 0 128 24Z"/>',14,14),
+  play:svg('<path d="M240 128a15.74 15.74 0 0 1-8.18 13.74l-152 88a16 16 0 0 1-23.82-14V40.31a16 16 0 0 1 23.74-13.94l152 88.14A15.73 15.73 0 0 1 240 128Z"/>',14,14),
+  zap:svg('<path d="M152 24H104a8 8 0 0 0-7.75 10.19L116.56 104H72a8 8 0 0 0-6.37 12.72l80 112a8 8 0 0 0 14.12-4.91L139.44 152H184a8 8 0 0 0 6.37-12.72l-80-112A8 8 0 0 0 104.81 27.68l1.44-.56Z"/>',14,14),
+  copy:svg('<path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z"/>',14,14),
+  eye:svg('<path d="M247.31 124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57 61 163.4 40 128 40S61.43 61 36.34 86.35C17.51 105.18 9 124 8.69 124.76a8 8 0 0 0 0 6.5c.35.79 8.82 19.58 27.65 38.41C61.43 195 92.6 216 128 216s66.57-21 91.66-46.35c18.83-18.83 27.3-37.62 27.65-38.41a8 8 0 0 0 0-6.48ZM128 200c-26.72 0-53.16-16.47-72.26-35.56C39.83 148.06 32.18 132 28.57 128c3.61-4 11.26-20.06 27.17-36.44C74.84 72.47 101.28 56 128 56s53.16 16.47 72.26 35.56C216.17 107.94 223.82 124 227.43 128c-3.61 4-11.26 20.06-27.17 36.44C181.16 183.53 154.72 200 128 200Zm0-112a40 40 0 1 0 40 40 40 40 0 0 0-40-40Zm0 64a24 24 0 1 1 24-24 24 24 0 0 1-24 24Z"/>',14,14),
+  external:svg('<path d="M224 104a8 8 0 0 1-16 0V59.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L196.69 48H152a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm-40 24a8 8 0 0 0-8 8v72H48V80h72a8 8 0 0 0 0-16H48a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16v-72a8 8 0 0 0-16 0Z"/>',14,14)
+};
+
+/* ══ Token Presets ══ */
+var TK={
+  saas:{bg:'#f8fafc',s:'#fff',bd:'#e2e8f0',p:'#7c3aed',ph:'#6d28d9',pl:'#f5f3ff',t1:'#0f172a',t2:'#64748b',r:'10px',sh:'0 4px 12px rgba(0,0,0,.04)',sb:'linear-gradient(180deg,#1e1b4b,#1a1a2e)',sa:'#e5e7eb'},
+  brutal:{bg:'#fff',s:'#fff',bd:'#000',p:'#000',ph:'#333',pl:'#f5f5f5',t1:'#000',t2:'#555',r:'0px',sh:'4px 4px 0 #000',sb:'#000',sa:'#ddd'},
+  dashboard:{bg:'#f1f5f9',s:'#fff',bd:'#e2e8f0',p:'#0284c7',ph:'#0369a1',pl:'#f0f9ff',t1:'#0f172a',t2:'#475569',r:'4px',sh:'0 1px 2px rgba(0,0,0,.04)',sb:'#0f172a',sa:'#e2e8f0'},
+  soft:{bg:'#f4f5f7',s:'#fff',bd:'#e5e7eb',p:'#4f6ef7',ph:'#3b54d4',pl:'#eef1ff',t1:'#1a1a2e',t2:'#6b7280',r:'8px',sh:'0 1px 2px rgba(0,0,0,.04)',sb:'#1e293b',sa:'#e5e7eb'},
+  linear:{bg:'#fafafa',s:'#fff',bd:'#e5e5e5',p:'#5e6ad2',ph:'#4b55b8',pl:'#f0f1ff',t1:'#1a1a1a',t2:'#6e6e6e',r:'6px',sh:'none',sb:'#1a1a1a',sa:'#e5e5e5'},
+  fin:{bg:'#0b0e11',s:'#141820',bd:'#1e2329',p:'#00c853',ph:'#00a844',pl:'#0a1a0a',t1:'#e8eaed',t2:'#9aa0a6',r:'3px',sh:'none',sb:'#080a0d',sa:'#1a1f26'},
+  ai:{bg:'#fafbff',s:'#fff',bd:'#e8eaf0',p:'#6366f1',ph:'#4f46e5',pl:'#eef2ff',t1:'#1e1b4b',t2:'#6b7280',r:'12px',sh:'0 2px 12px rgba(99,102,241,.06)',sb:'linear-gradient(180deg,#1e1b4b,#312e81)',sa:'#c7d2fe'}
+};
+
+/* ══ Scene Config ══ */
+var SC={
+  customer:{style:'saas',layout:'sidebar',rec:'Modern SaaS · 侧边栏'},
+  orders:{style:'brutal',layout:'sidebar',rec:'Brutal Functional · 侧边栏'},
+  analytics:{style:'dashboard',layout:'topnav',rec:'数据看板 · 顶部导航'},
+  permissions:{style:'soft',layout:'sidebar',rec:'Soft Admin · 侧边栏'},
+  kanban:{style:'linear',layout:'topnav',rec:'Linear Minimal · 顶部导航'},
+  finance:{style:'fin',layout:'topnav',rec:'Financial Dashboard · 顶部导航'},
+  aicopilot:{style:'ai',layout:'sidebar',rec:'AI-Native · 侧边栏'},
+  agentflow:{style:'linear',layout:'topnav',rec:'Linear Minimal · 顶部导航'}
+};
+var SN={saas:'Modern SaaS',brutal:'Brutal Functional',dashboard:'数据看板',soft:'Soft Admin',linear:'Linear Minimal',fin:'Financial Dashboard',ai:'AI-Native'};
+
+/* ══ Scene Builders ══ */
+function buildSceneCustomer(t){
+  var sbg=t.sb.indexOf('linear')===0?t.sb:'#1e293b';
+  var nav='<nav style="width:220px;background:'+sbg+';color:#fff;padding:20px 0;flex-shrink:0;font-size:12px">'+
+    '<div style="padding:0 16px 20px;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px;display:flex;align-items:center;gap:8px">'+I.home+'MerchOS</div>'+
+    ['客户总览','健康度监控','续约预警','QBR 管理','活动日志','设置'].map(function(x,i){
+      return '<div style="padding:9px 18px;cursor:pointer;'+(i===0?'background:rgba(124,58,237,.18);color:#fff;font-weight:600;border-left:2px solid '+t.p:'color:rgba(255,255,255,.7);border-left:2px solid transparent')+'">'+x+'</div>';
+    }).join('')+'</nav>';
+
+  var html='<div style="display:flex;min-height:100vh;font-family:Inter,PingFang SC,sans-serif">'+nav+
+    '<main style="flex:1;background:'+t.bg+';padding:28px;overflow-y:auto">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">'+
+      '<div><h1 style="font-size:22px;font-weight:700;color:'+t.t1+'">客户成功工作台</h1>'+
+      '<p style="font-size:12px;color:'+t.t2+';margin-top:4px">共 1,284 家客户 · 本月续约率 92.3% · NPS 72 · 上月 ↑2.1%</p></div>'+
+      '<div style="display:flex;gap:8px">'+
+        '<div style="position:relative"><input placeholder="搜索客户..." style="padding:7px 10px 7px 30px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;width:180px;font-family:Inter,sans-serif;background:'+t.s+';color:'+t.t1+'"><span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:'+t.t2+'">'+I.search+'</span></div>'+
+        '<select style="padding:7px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;background:'+t.s+';color:'+t.t1+'"><option>全部健康度</option><option>健康(80+)</option><option>需关注(60-79)</option><option>高风险(<60)</option></select>'+
+        '<button style="padding:7px 14px;background:'+t.p+';color:#fff;border:none;border-radius:'+t.r+';font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">'+I.plus+'新增客户</button>'+
+      '</div></div>'+
+    /* Tab Nav */
+    '<div style="display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid '+t.bd+'">'+
+      '<a href="javascript:void(0)" onclick="vTab(\'overview\')" id="tab-overview" style="text-decoration:none;padding:8px 16px;font-size:12px;border-bottom:2px solid '+t.p+';color:'+t.p+';font-weight:600">'+I.chart+' 总览</a>'+
+      '<a href="javascript:void(0)" onclick="vTab(\'customers\')" id="tab-customers" style="text-decoration:none;padding:8px 16px;font-size:12px;border-bottom:2px solid transparent;color:'+t.t2+'">'+I.users+' 客户列表 (11)</a>'+
+      '<a href="javascript:void(0)" onclick="vTab(\'detail\')" id="tab-detail" style="text-decoration:none;padding:8px 16px;font-size:12px;border-bottom:2px solid transparent;color:'+t.t2+'">'+I.clipboard+' 客户详情</a>'+
+    '</div>'+
+    /* P1: Overview */
+    '<div id="pg-overview">'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">'+
+        kpiCard(t,'总客户','1,284','↑12 本月新增','#10b981')+
+        kpiCard(t,'健康客户','876','↑3.2% 较上月','#10b981')+
+        kpiCard(t,'需关注','312','持平 · 48 家 NPS 下降','#f59e0b')+
+        kpiCard(t,'高风险','68','↓1.1% · 12 家本月续约','#ef4444')+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';box-shadow:'+t.sh+';overflow:hidden">'+
+          '<div style="padding:12px 16px;border-bottom:1px solid '+t.bd+';font-size:13px;font-weight:600;color:'+t.t1+'">最近客户</div>'+
+          '<table style="width:100%;border-collapse:collapse;font-size:11px">'+
+            '<thead><tr style="background:'+t.pl+'">'+
+              '<th style="text-align:left;padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:10px">客户</th>'+
+              '<th style="text-align:left;padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:10px">健康分</th>'+
+              '<th style="text-align:left;padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:10px">ARR</th>'+
+              '<th style="text-align:left;padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:10px">CSM</th>'+
+              '<th style="text-align:left;padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:10px">状态</th>'+
+            '</tr></thead><tbody>'+
+            ['Acme Corp,92,$48K,张明远,健康,#d1fae5;color:#065f46',
+             'TechVista,85,$32K,李思雨,健康,#d1fae5;color:#065f46',
+             'DataFlow,67,$24K,王浩然,需关注,#fef3c7;color:#92400e',
+             'CloudPeak,41,$18K,陈雨萱,高风险,#fee2e2;color:#991b1b',
+             'ScaleUp,94,$128K,刘子涵,健康,#d1fae5;color:#065f46',
+             'Zenith Labs,91,$74K,黄伟,健康,#d1fae5;color:#065f46'].map(function(r){
+              var p=r.split(',');
+              return '<tr style="border-bottom:1px solid '+t.bd+'"><td style="padding:8px 12px;color:'+t.p+';cursor:pointer;text-decoration:underline" onclick="vTab(\'detail\')">'+p[0]+'</td><td style="padding:8px 12px;font-weight:600;color:'+(parseInt(p[1])>=80?'#10b981':parseInt(p[1])>=60?'#f59e0b':'#ef4444')+'">'+p[1]+'</td><td style="padding:8px 12px;color:'+t.t1+'">'+p[2]+'</td><td style="padding:8px 12px;color:'+t.t1+'">'+p[3]+'</td><td style="padding:8px 12px">'+badge(p[4],'background:'+p[5])+'</td></tr>';
+            }).join('')+
+          '</tbody></table></div>'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';box-shadow:'+t.sh+';padding:16px">'+
+          '<div style="font-size:13px;font-weight:600;color:'+t.t1+';margin-bottom:12px">最近活动</div>'+
+          ['张明远 为 Acme Corp 创建 QBR','系统检测 CloudPeak 健康分降至 41','李思雨 标记 TechVista 续约已确认','ScaleUp Q2 业务回顾完成'].map(function(a,i){
+            return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid '+t.bd+';font-size:11px"><span style="width:7px;height:7px;border-radius:50%;background:'+['#10b981','#ef4444','#10b981','#10b981'][i]+';flex-shrink:0;margin-top:4px"></span><span style="color:'+t.t1+'">'+a+'</span></div>';
+          }).join('')+
+        '</div></div></div>'+
+    /* P2: Full Customer List */
+    '<div id="pg-customers" style="display:none">'+
+      '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';box-shadow:'+t.sh+';overflow:hidden">'+
+        '<div style="padding:10px 16px;border-bottom:1px solid '+t.bd+';display:flex;gap:10px">'+
+          '<div style="position:relative;flex:1"><input placeholder="搜索..." style="padding:6px 10px 6px 28px;border:1px solid '+t.bd+';border-radius:4px;font-size:11px;width:100%;background:'+t.bg+';color:'+t.t1+'"><span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:'+t.t2+'">🔍</span></div>'+
+          '<select style="padding:6px 10px;border:1px solid '+t.bd+';border-radius:4px;font-size:11px;background:'+t.bg+';color:'+t.t1+'"><option>全部</option><option>健康</option><option>需关注</option><option>高风险</option></select>'+
+        '</div>'+
+        '<table style="width:100%;border-collapse:collapse;font-size:11px">'+
+          '<thead><tr style="background:'+t.pl+';border-bottom:2px solid '+t.bd+'">'+
+            ['客户','行业','健康分','趋势','ARR','续约日','CSM','最近联系','状态'].map(function(h){return '<th style="text-align:left;padding:9px 12px;font-weight:600;color:'+t.t2+';font-size:10px">'+h+'</th>';}).join('')+'</tr></thead>'+
+          '<tbody>'+
+            [['Acme Corp','SaaS',92,'↑4','$48K','08-15','张明远','2天前','健康','#d1fae5;color:#065f46'],
+             ['TechVista','金融',85,'→','$32K','09-01','李思雨','昨天','健康','#d1fae5;color:#065f46'],
+             ['DataFlow','电商',67,'↓6','$24K','08-30','王浩然','5天前','需关注','#fef3c7;color:#92400e'],
+             ['CloudPeak','制造',41,'↓12','$18K','08-22','陈雨萱','1周前','高风险','#fee2e2;color:#991b1b'],
+             ['NexaSys','医疗',88,'↑2','$56K','09-10','赵俊杰','3天前','健康','#d1fae5;color:#065f46'],
+             ['ByteForge','游戏',73,'↑1','$41K','08-28','周晓琳','昨天','需关注','#fef3c7;color:#92400e'],
+             ['ScaleUp','SaaS',94,'↑7','$128K','09-15','刘子涵','今天','健康','#d1fae5;color:#065f46'],
+             ['Meridian','金融',78,'↓3','$92K','08-31','吴思远','昨天','需关注','#fef3c7;color:#92400e'],
+             ['PulseNet','电信',96,'↑5','$210K','09-20','孙晓峰','今天','健康','#d1fae5;color:#065f46'],
+             ['CoreBridge','制造',52,'↓8','$35K','08-25','马丽娜','3天前','高风险','#fee2e2;color:#991b1b'],
+             ['Zenith Labs','医疗',91,'↑2','$74K','09-08','黄伟','1周前','健康','#d1fae5;color:#065f46']].map(function(r){
+              return '<tr style="border-bottom:1px solid '+t.bd+'"><td style="padding:9px 12px;font-weight:500;color:'+t.p+';cursor:pointer;text-decoration:underline" onclick="vTab(\'detail\')">'+r[0]+'</td><td style="padding:9px 12px;color:'+t.t2+'">'+r[1]+'</td><td style="padding:9px 12px;font-weight:600;color:'+(r[2]>=80?'#10b981':r[2]>=60?'#f59e0b':'#ef4444')+'">'+r[2]+'</td><td style="padding:9px 12px;font-weight:600;color:'+(r[3].indexOf('↑')===0?'#10b981':r[3].indexOf('↓')===0?'#ef4444':t.t2)+'">'+r[3]+'</td><td style="padding:9px 12px;color:'+t.t1+'">'+r[4]+'</td><td style="padding:9px 12px;color:'+t.t2+'">'+r[5]+'</td><td style="padding:9px 12px;color:'+t.t1+'">'+r[6]+'</td><td style="padding:9px 12px;color:'+t.t2+'">'+r[7]+'</td><td style="padding:9px 12px">'+badge(r[8],'background:'+r[9])+'</td></tr>';
+            }).join('')+
+          '</tbody></table>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid '+t.bd+';font-size:11px;color:'+t.t2+'"><span>共 1,284 条 · 第 1/117 页</span><div style="display:flex;gap:4px"><button style="padding:4px 8px;border:1px solid '+t.bd+';border-radius:4px;background:'+t.s+';color:'+t.t2+';font-size:10px" disabled>«</button><button style="padding:4px 8px;border:1px solid '+t.p+';border-radius:4px;background:'+t.p+';color:#fff;font-size:10px">1</button><button style="padding:4px 8px;border:1px solid '+t.bd+';border-radius:4px;background:'+t.s+';color:'+t.t2+';font-size:10px">2</button><button style="padding:4px 8px;border:1px solid '+t.bd+';border-radius:4px;background:'+t.s+';color:'+t.t2+';font-size:10px">117</button><button style="padding:4px 8px;border:1px solid '+t.bd+';border-radius:4px;background:'+t.s+';color:'+t.t2+';font-size:10px">»</button></div></div></div></div>'+
+    /* P3: Customer Detail */
+    '<div id="pg-detail" style="display:none">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">'+
+        '<a href="javascript:void(0)" onclick="vTab(\'customers\')" style="color:'+t.p+';text-decoration:none;font-size:12px;font-weight:600">← 返回列表</a>'+
+        '<span style="font-size:18px;font-weight:700;color:'+t.t1+'">Acme Corp</span>'+badge('健康','background:#d1fae5;color:#065f46')+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">'+
+        '<div>'+
+          '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px;margin-bottom:14px">'+
+            '<div style="font-size:13px;font-weight:600;color:'+t.t1+';margin-bottom:14px">客户信息</div>'+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">'+
+              '<div><div style="color:'+t.t2+';font-size:10px">公司全称</div><div style="color:'+t.t1+';margin-top:2px">Acme Corporation</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">行业</div><div style="color:'+t.t1+';margin-top:2px">SaaS / Enterprise</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">ARR</div><div style="color:'+t.t1+';font-weight:600;margin-top:2px">$48,000</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">合同周期</div><div style="color:'+t.t1+';margin-top:2px">2025-03-15 → 2026-09-15</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">CSM</div><div style="color:'+t.t1+';margin-top:2px">张明远</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">使用产品</div><div style="color:'+t.t1+';margin-top:2px">Core + Analytics + API</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">用户数</div><div style="color:'+t.t1+';margin-top:2px">48 seats</div></div>'+
+              '<div><div style="color:'+t.t2+';font-size:10px">NPS</div><div style="color:#10b981;font-weight:600;margin-top:2px">82 ↑5</div></div>'+
+            '</div></div>'+
+          '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px">'+
+            '<div style="font-size:13px;font-weight:600;color:'+t.t1+';margin-bottom:10px">健康度趋势</div>'+
+            '<svg viewBox="0 0 280 80" style="width:100%;height:80px"><polyline points="10,65 48,58 86,55 124,42 162,35 200,28 238,22 270,18" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+          '</div></div>'+
+        '<div>'+
+          '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:16px;margin-bottom:14px">'+
+            '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:10px">快速操作</div>'+
+            '<button style="display:block;width:100%;padding:8px;margin-bottom:6px;background:'+t.p+';color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;text-align:left">'+I.clipboard+' 创建 QBR</button>'+
+            '<button style="display:block;width:100%;padding:8px;margin-bottom:6px;border:1px solid '+t.bd+';border-radius:4px;font-size:11px;cursor:pointer;text-align:left;background:'+t.s+';color:'+t.t1+'">'+I.mail+' 发送健康报告</button>'+
+          '</div>'+
+          '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:16px">'+
+            '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:10px">互动历史</div>'+
+            ['QBR 会议 · 07-15','功能培训 · 06-28','续约确认 · 06-10','升级讨论 · 05-22'].map(function(x){
+              return '<div style="padding:6px 0;border-bottom:1px solid '+t.bd+';font-size:11px;color:'+t.t2+'">'+x+'</div>';
+            }).join('')+
+          '</div></div></div></div>'+
+    /* Tab Switch Script */
+    '<script>function vTab(p){document.getElementById("pg-overview").style.display="none";document.getElementById("pg-customers").style.display="none";document.getElementById("pg-detail").style.display="none";document.getElementById("pg-"+p).style.display="block";["overview","customers","detail"].forEach(function(x){var el=document.getElementById("tab-"+x);if(el){el.style.borderBottomColor="transparent";el.style.color="'+t.t2+'";el.style.fontWeight="400"}});var a=document.getElementById("tab-"+p);if(a){a.style.borderBottomColor="'+t.p+'";a.style.color="'+t.p+'";a.style.fontWeight="600"}}<\/script>'+
+    '</main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'sidebar',html].join('|');
+}
+
+function buildSceneOrders(t){
+  var html='<div style="display:flex;min-height:100vh;font-family:Inter,PingFang SC,sans-serif">'+
+    '<nav style="width:200px;background:'+t.sb+';color:#fff;padding:16px 0;flex-shrink:0;font-size:12px;font-weight:600">'+
+      '<div style="padding:0 16px 16px;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:8px">OrderHub</div>'+
+      ['全部订单','待发货','已发货','退款/售后','物流追踪','对账中心'].map(function(x,i){
+        return '<div style="padding:9px 16px;cursor:pointer;'+(i===0?'background:rgba(255,255,255,.12);color:#fff':'color:rgba(255,255,255,.75)')+'">'+x+'</div>';
+      }).join('')+'</nav>'+
+    '<main style="flex:1;background:'+t.bg+';padding:24px;overflow-y:auto">'+
+      '<h1 style="font-size:22px;font-weight:700;color:'+t.t1+'">订单管理</h1>'+
+      '<p style="font-size:12px;color:'+t.t2+';margin-bottom:18px">今日 48 单 · 待发货 12 单 · 异常 3 单 · 总金额 ¥284,600</p>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center">'+
+        '<input placeholder="订单号/客户名" style="padding:7px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;width:160px;background:'+t.s+';color:'+t.t1+'">'+
+        '<select style="padding:7px 24px 7px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;background:'+t.s+';color:'+t.t1+'"><option>全部状态</option><option>待发货</option><option>已发货</option></select>'+
+        '<span style="color:'+t.t2+';font-size:11px">日期</span><input type="date" style="padding:7px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;background:'+t.s+';color:'+t.t1+'">'+
+        '<button style="margin-left:auto;padding:8px 14px;background:'+t.p+';color:#fff;border:none;border-radius:'+t.r+';font-size:12px;font-weight:600;cursor:pointer">+ 新建订单</button>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-bottom:12px;font-size:10px"><span style="color:'+t.t2+'">已保存筛选：</span><span style="padding:3px 10px;border-radius:10px;background:'+t.p+';color:#fff;font-weight:600">今日待发货 12单</span><span style="padding:3px 10px;border:1px solid '+t.bd+';border-radius:10px;color:'+t.t2+'">高价值 (>¥3,000)</span><span style="padding:3px 10px;border:1px solid '+t.bd+';border-radius:10px;color:'+t.t2+'">退款/售后</span></div>'+
+      '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';box-shadow:'+t.sh+';overflow:hidden">'+
+        '<table style="width:100%;border-collapse:collapse;font-size:11px">'+
+          '<thead><tr style="background:'+t.pl+';border-bottom:2px solid '+t.bd+'">'+
+            ['订单号','客户','商品','金额','状态','物流','时间','操作'].map(function(h){return '<th style="text-align:left;padding:9px 12px;font-weight:600;color:'+t.t2+';font-size:10px">'+h+'</th>';}).join('')+'</tr></thead>'+
+          '<tbody>'+
+            [['#ORD-2401','Acme Corp','轻薄羽绒服×2 + T恤×5','¥2,298','待发货','顺丰','14:32','发货'],
+             ['#ORD-2402','TechVista','高腰牛仔裤×3 + 真丝裙×1','¥3,096','已发货','京东','12:15','详情'],
+             ['#ORD-2403','DataFlow','羊毛大衣×1','¥2,599','已完成','中通','09:48','详情'],
+             ['#ORD-2404','CloudPeak','羊绒毛衣×2 + 围巾×1','¥1,598','待发货','圆通','08:20','发货'],
+             ['#ORD-2405','NexaSys','T恤×10 批量采购','¥990','已完成','顺丰','昨日','详情'],
+             ['#ORD-2406','ByteForge','羽绒服×1 + 牛仔裤×2','¥2,097','退款中','-','昨日','处理'],
+             ['#ORD-2407','ScaleUp','连衣裙×4 + 大衣×2','¥6,598','已发货','京东','2天前','详情']].map(function(r){
+              return '<tr style="border-bottom:1px solid '+t.bd+'"><td style="padding:9px 12px;font-weight:600;color:'+t.p+'">'+r[0]+'</td><td style="padding:9px 12px;color:'+t.t1+'">'+r[1]+'</td><td style="padding:9px 12px;color:'+t.t1+'">'+r[2]+'</td><td style="padding:9px 12px;font-weight:600;color:'+t.t1+'">'+r[3]+'</td><td style="padding:9px 12px">'+badge(r[4],'background:'+(r[4]==='待发货'?'#fef3c7;color:#92400e':r[4]==='已发货'?'#dbeafe;color:#1e40af':r[4]==='已完成'?'#d1fae5;color:#065f46':'#fee2e2;color:#991b1b'))+'</td><td style="padding:9px 12px;color:'+t.t2+'">'+r[5]+'</td><td style="padding:9px 12px;color:'+t.t2+'">'+r[6]+'</td><td style="padding:9px 12px;color:'+t.p+';cursor:pointer;text-decoration:underline">'+r[7]+'</td></tr>';
+            }).join('')+
+          '</tbody></table>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid '+t.bd+';font-size:11px;color:'+t.t2+'"><span>已选 3 项</span><div style="display:flex;gap:6px"><button style="padding:5px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';background:'+t.s+';color:'+t.t1+';font-size:10px;cursor:pointer">批量发货</button><button style="padding:5px 10px;border:1px solid '+t.bd+';border-radius:'+t.r+';background:'+t.s+';color:'+t.t1+';font-size:10px;cursor:pointer">导出</button><button style="padding:5px 10px;border:1px solid #ef4444;border-radius:'+t.r+';background:#fff;color:#ef4444;font-size:10px;cursor:pointer">批量删除</button></div></div></div>'+
+    '</main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'sidebar',html].join('|');
+}
+
+function buildSceneAnalytics(t){
+  var html='<div style="min-height:100vh;font-family:Inter,PingFang SC,sans-serif;background:'+t.bg+'">'+
+    '<nav style="background:'+t.s+';border-bottom:1px solid '+t.bd+';padding:0 24px;display:flex;align-items:center;height:48px;gap:24px">'+
+      '<span style="font-weight:700;font-size:14px;color:'+t.t1+'">DataLens</span>'+
+      ['实时','日报','周报','月报','报表','导出'].map(function(x,i){return '<span style="font-size:12px;color:'+(i===0?t.p:t.t2)+';cursor:pointer;'+(i===0?'font-weight:600':'')+'">'+x+'</span>';}).join('')+
+      '<span style="margin-left:auto">'+I.gear+'</span>'+
+    '</nav>'+
+    '<main style="padding:24px;max-width:1200px;margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">'+
+        '<div><h1 style="font-size:22px;font-weight:700;color:'+t.t1+'">运营数据分析</h1><p style="font-size:12px;color:'+t.t2+';margin-top:4px">更新于 14:32 · 同比上周同期</p></div>'+
+        '<div style="display:flex;gap:3px;background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:3px">'+
+          '<button style="padding:6px 12px;border:none;border-radius:3px;font-size:11px;background:'+t.p+';color:#fff;font-weight:600;cursor:pointer">今日</button>'+
+          '<button style="padding:6px 12px;border:none;border-radius:3px;font-size:11px;background:transparent;color:'+t.t2+';cursor:pointer">本周</button>'+
+          '<button style="padding:6px 12px;border:none;border-radius:3px;font-size:11px;background:transparent;color:'+t.t2+';cursor:pointer">本月</button>'+
+        '</div></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">'+
+        kpiCard(t,'今日 GMV','¥128,400','↑12.5% · 目标 ¥115K · 完成 112%','#10b981')+
+        kpiCard(t,'订单量','1,284 单','↑8.3% · 客单价 ¥342','#3b82f6')+
+        kpiCard(t,'转化率','4.8%','↑0.3pp · 访客 26,750','#f59e0b')+
+        kpiCard(t,'退款率','1.2%','↓0.4pp 较上周','#ef4444')+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px;box-shadow:'+t.sh+'">'+
+          '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:12px">'+I.chart+' 近 7 日 GMV (万元)</div>'+
+          '<div style="display:flex;align-items:flex-end;gap:8px;height:120px">'+
+            [65,78,52,91,88,73,95].map(function(v){return '<div style="flex:1;text-align:center"><div style="font-size:9px;color:'+t.t2+'">'+v+'</div><div style="background:linear-gradient(180deg,'+t.p+',#60a5fa);height:'+(v*1.1)+'px;border-radius:3px 3px 0 0;opacity:'+(.5+v/200)+'"></div></div>';}).join('')+
+          '</div></div>'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px;box-shadow:'+t.sh+'">'+
+          '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:10px">类目占比</div>'+
+          '<div style="display:flex;align-items:center;gap:16px"><div style="width:90px;height:90px;border-radius:50%;background:conic-gradient('+t.p+' 0% 35%,#10b981 35% 63%,#f59e0b 63% 85%,#ef4444 85% 95%,#8b5cf6 95% 100%);flex-shrink:0"></div>'+
+            '<div style="flex:1;font-size:10px">'+
+              ['外套 35%','上衣 28%','裤装 22%','裙装 10%','配饰 5%'].map(function(x,i){var cc=['{'+t.p,'#10b981','#f59e0b','#ef4444','#8b5cf6'][i];return '<div style="margin-bottom:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+cc+';vertical-align:middle;margin-right:6px"></span>'+x+'</div>';}).join('')+
+            '</div></div></div>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px;box-shadow:'+t.sh+'">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:12px;font-weight:600;color:'+t.t1+'">'+I.trending+' 订单 & 访问</span><span style="font-size:10px;color:'+t.t2+'"><span style="display:inline-block;width:10px;height:2px;background:'+t.p+';vertical-align:middle;margin-right:3px"></span>订单 <span style="display:inline-block;width:10px;height:2px;background:#f59e0b;vertical-align:middle;margin:0 3px"></span>访问</span></div>'+
+          '<svg viewBox="0 0 260 100" style="width:100%;height:100px">'+
+            '<polyline points="0,80 43,65 87,78 130,50 173,38 217,55 260,32" fill="none" stroke="'+t.p+'" stroke-width="2.5" stroke-linecap="round"/>'+
+            '<polyline points="0,68 43,72 87,58 130,52 173,62 217,42 260,28" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="4,2"/>'+
+          '</svg></div>'+
+        '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';padding:18px;box-shadow:'+t.sh+'">'+
+          '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:8px">'+I.chart+' 渠道构成 (堆叠)</div>'+
+          '<div style="display:flex;align-items:flex-end;gap:6px;height:100px">'+
+            [[28,42,20,10],[32,38,18,12],[25,45,22,8],[35,40,15,10],[30,38,25,7],[22,48,18,12],[38,35,20,7]].map(function(b){
+              return '<div style="flex:1"><div style="height:90px;display:flex;flex-direction:column-reverse">'+
+                '<div style="height:'+(b[0]*1)+'px;background:'+t.p+';opacity:.9;border-radius:1px"></div>'+
+                '<div style="height:'+(b[1]*1)+'px;background:#10b981;opacity:.85"></div>'+
+                '<div style="height:'+(b[2]*1)+'px;background:#f59e0b;opacity:.8"></div>'+
+                '<div style="height:'+(b[3]*1)+'px;background:#ef4444;opacity:.75;border-radius:1px"></div></div></div>';
+            }).join('')+
+          '</div><div style="display:flex;gap:12px;margin-top:6px;font-size:9px;color:'+t.t2+'"><span>线上</span><span style="color:#10b981">门店</span><span style="color:#f59e0b">批发</span><span style="color:#ef4444">其他</span></div>'+
+        '</div></div>'+
+    '</main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'topnav',html].join('|');
+}
+
+function buildScenePermission(t){
+  var html='<div style="display:flex;min-height:100vh;font-family:Inter,PingFang SC,sans-serif">'+
+    '<nav style="width:200px;background:'+t.sb+';color:#fff;padding:16px 0;flex-shrink:0;font-size:12px">'+
+      '<div style="padding:0 16px 16px;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px">AdminHub</div>'+
+      ['用户管理','角色管理','权限配置','操作日志','安全策略'].map(function(x,i){
+        return '<div style="padding:8px 16px;cursor:pointer;'+(i===2?'background:rgba(124,58,237,.15);color:#fff;font-weight:600':'color:rgba(255,255,255,.75)')+'">'+x+'</div>';
+      }).join('')+'</nav>'+
+    '<main style="flex:1;background:'+t.bg+';padding:28px;overflow-y:auto">'+
+      '<h1 style="font-size:22px;font-weight:700;color:'+t.t1+'">权限配置</h1>'+
+      '<p style="font-size:12px;color:'+t.t2+';margin-bottom:20px">管理角色权限矩阵 · 当前 6 个角色 · 最后修改：张明远 14:32</p>'+
+      '<div style="display:flex;gap:8px;margin-bottom:16px">'+
+        '<button style="padding:7px 14px;background:'+t.p+';color:#fff;border:none;border-radius:'+t.r+';font-size:12px;font-weight:600;cursor:pointer">+ 新增角色</button>'+
+        '<button style="padding:7px 14px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;background:'+t.s+';color:'+t.t1+';cursor:pointer">导出</button>'+
+      '</div>'+
+      '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';box-shadow:'+t.sh+';overflow-x:auto">'+
+        '<table style="width:100%;border-collapse:collapse;font-size:11px;min-width:700px">'+
+          '<thead><tr style="background:'+t.pl+';border-bottom:2px solid '+t.bd+'">'+
+            '<th style="text-align:left;padding:10px 14px;font-weight:600;color:'+t.t2+';font-size:10px">资源 / 角色</th>'+
+            ['超级管理员','运营主管','CSM','数据分析师','只读','自定义'].map(function(r){return '<th style="text-align:center;padding:8px 6px;font-weight:600;color:'+t.t2+';font-size:10px">'+r+'</th>';}).join('')+'</tr></thead>'+
+          '<tbody>'+
+            ['客户管理,1,1,1,1,0,1','订单管理,1,1,0,0,0,1','数据看板,1,0,1,1,1,1','用户权限,1,0,0,0,0,0','系统设置,1,0,0,0,0,0','导出数据,1,1,0,1,0,0','API 访问,1,0,0,1,0,0'].map(function(row){
+              var p=row.split(',');
+              var cells='<td style="padding:10px 14px;font-weight:500;color:'+t.t1+'">'+p[0]+'</td>';
+              for(var i=1;i<p.length;i++) cells+='<td style="text-align:center;padding:8px 6px"><input type="checkbox" '+(p[i]==='1'?'checked':'')+' style="accent-color:'+t.p+'"></td>';
+              return '<tr style="border-bottom:1px solid '+t.bd+'">'+cells+'</tr>';
+            }).join('')+
+          '</tbody></table></div>'+
+      '<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">'+
+        '<button style="padding:8px 16px;border:1px solid '+t.bd+';border-radius:'+t.r+';font-size:12px;background:'+t.s+';color:'+t.t1+';cursor:pointer">重置</button>'+
+        '<button style="padding:8px 20px;background:'+t.p+';color:#fff;border:none;border-radius:'+t.r+';font-size:12px;font-weight:600;cursor:pointer">保存修改</button>'+
+      '</div></main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'sidebar',html].join('|');
+}
+
+function buildSceneKanban(t){
+  var cols=['待开始','进行中','审核中','已完成'];
+  var tasks=[
+    [{n:'客户健康评分 v2',t:'产品',l:'P0',d:'08-20',c:5},{n:'SSO 单点登录',t:'工程',l:'P1',d:'08-28',c:2},{n:'API 限流',t:'工程',l:'P2',d:'09-05',c:0}],
+    [{n:'AI 续约预测',t:'数据',l:'P0',d:'08-18',c:8},{n:'Dashboard 重构',t:'设计',l:'P1',d:'08-25',c:3},{n:'批量邮件',t:'工程',l:'P1',d:'08-22',c:1},{n:'导出优化',t:'工程',l:'P2',d:'09-01',c:0}],
+    [{n:'多租户方案',t:'架构',l:'P0',d:'08-15',c:4},{n:'权限 UI',t:'设计',l:'P1',d:'08-20',c:1}],
+    [{n:'Q2 回顾',t:'产品',l:'P1',d:'08-12 ✓',c:12},{n:'v1.0 发布',t:'工程',l:'P0',d:'08-10 ✓',c:15},{n:'流程优化',t:'设计',l:'P1',d:'08-08 ✓',c:6}]
+  ];
+  var html='<div style="min-height:100vh;font-family:Inter,PingFang SC,sans-serif;background:'+t.bg+'">'+
+    '<nav style="background:'+t.s+';border-bottom:0.5px solid '+t.bd+';padding:0 20px;display:flex;align-items:center;height:44px;gap:20px;font-size:12px">'+
+      '<span style="font-weight:700;font-size:13px;color:'+t.t1+'">⌘ Kitemark</span>'+
+      ['项目','Issue','里程碑','文档'].map(function(x,i){return '<span style="color:'+(i===0?t.t1:t.t2)+';cursor:pointer">'+x+'</span>';}).join('')+
+      '<span style="margin-left:auto;display:flex;align-items:center;gap:10px"><span style="color:'+t.t2+';font-size:10px;background:'+t.pl+';padding:3px 8px;border-radius:4px;font-family:monospace">⌘K</span><span style="width:22px;height:22px;border-radius:50%;background:#6366f1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600">L</span></span>'+
+    '</nav>'+
+    '<main style="padding:20px;overflow-x:auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'+
+        '<div><h1 style="font-size:20px;font-weight:700;color:'+t.t1+'">Q3 产品迭代</h1><p style="font-size:11px;color:'+t.t2+';margin-top:2px">12 任务 · 4 进行中 · 完成率 38%</p></div>'+
+        '<button style="padding:6px 12px;background:'+t.p+';color:#fff;border:none;border-radius:'+t.r+';font-size:11px;font-weight:600;cursor:pointer">+ 新任务</button>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;min-width:800px">'+
+        cols.map(function(c,i){
+          return '<div style="background:'+t.pl+';border-radius:'+t.r+';padding:12px">'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:12px;font-weight:600;color:'+t.t1+'">'+c+'</span><span style="font-size:11px;color:'+t.t2+'">'+tasks[i].length+'</span></div>'+
+            tasks[i].map(function(task){
+              var lc=task.l==='P0'?'#fee2e2;color:#991b1b':task.l==='P1'?'#fef3c7;color:#92400e':'#f1f5f9;color:#64748b';
+              return '<div style="background:'+t.s+';border:0.5px solid '+t.bd+';border-radius:4px;padding:10px 12px;margin-bottom:8px;cursor:pointer">'+
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px"><span style="font-size:12px;font-weight:500;color:'+t.t1+'">'+task.n+'</span><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;'+lc+'">'+task.l+'</span></div>'+
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:10px;color:'+t.t2+'">'+task.d+'</span><span style="font-size:10px;color:'+t.t2+'">💬 '+task.c+'</span></div>'+
+                '</div>';
+            }).join('')+'<div style="font-size:11px;color:'+t.t2+';cursor:pointer;padding:6px;text-align:center">+ 添加卡片</div></div>';
+        }).join('')+
+      '</div></main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'topnav',html].join('|');
+}
+
+function buildSceneFinance(t){
+  var html='<div style="min-height:100vh;font-family:Inter,monospace;background:'+t.bg+'">'+
+    '<div style="background:'+t.s+';border-bottom:1px solid '+t.bd+';padding:5px 20px;overflow:hidden;font-size:10px;display:flex;gap:20px">'+
+      '<span>S&P 5,847 <span style="color:'+t.p+'">+1.24%</span></span>'+
+      '<span>NASDAQ 18,422 <span style="color:'+t.p+'">+0.87%</span></span>'+
+      '<span>BTC 68,421 <span style="color:'+t.p+'">+2.31%</span></span>'+
+      '<span>ETH 3,842 <span style="color:#ff5252">-1.42%</span></span>'+
+      '<span>VIX 14.28 <span style="color:#ff5252">-3.12%</span></span>'+
+    '</div>'+
+    '<main style="padding:20px 24px;max-width:1200px;margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">'+
+        '<div><h1 style="font-size:20px;font-weight:700;color:'+t.t1+'">交易终端</h1><p style="font-size:10px;color:'+t.t2+';margin-top:2px">实时数据 · 14:32:05</p></div>'+
+        '<div style="display:flex;gap:6px"><button style="padding:6px 14px;background:'+t.p+';color:#000;border:none;border-radius:'+t.r+';font-size:11px;font-weight:700;cursor:pointer">买入</button><button style="padding:6px 14px;background:#ff5252;color:#fff;border:none;border-radius:'+t.r+';font-size:11px;font-weight:700;cursor:pointer">卖出</button></div>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">'+
+        kpiCard(t,'组合总值','$2,847,392','+$124,832 (4.58%)','#10b981')+
+        kpiCard(t,'日盈亏','+$18,420','胜率 68% · 14 笔','#10b981')+
+        kpiCard(t,'可用资金','$842,100','保证金 32%','#3b82f6')+
+        kpiCard(t,'风险敞口','$384,200','VaR(95%) $12,400','#f59e0b')+
+      '</div>'+
+      '<div style="background:'+t.s+';border:1px solid '+t.bd+';border-radius:'+t.r+';overflow:hidden">'+
+        '<table style="width:100%;border-collapse:collapse;font-size:10px;font-family:monospace">'+
+          '<thead><tr style="background:'+t.pl+';border-bottom:1px solid '+t.bd+'">'+
+            ['代码','名称','现价','涨跌幅','走势','成交量','持仓盈亏'].map(function(h){return '<th style="text-align:'+(h==='代码'||h==='名称'?'left':'right')+';padding:8px 12px;font-weight:600;color:'+t.t2+';font-size:9px">'+h+'</th>';}).join('')+'</tr></thead>'+
+          '<tbody>'+
+            [{s:'AAPL',n:'Apple Inc.',p:'198.42',c:'+2.31',v:'48.2M',pn:'+$5,420',u:1,x:'55,60,58,65,70,62,68,80,75,72,78,85,82,90,96,80,72,85,92,95'},
+             {s:'MSFT',n:'Microsoft',p:'428.15',c:'+1.12',v:'22.8M',pn:'+$3,840',u:1,x:'80,75,70,65,72,78,82,85,80,88,92,88,85,90,95,88,82,85,92,88'},
+             {s:'TSLA',n:'Tesla Inc.',p:'242.80',c:'-3.42',v:'84.1M',pn:'-$4,150',u:0,x:'90,88,85,82,78,72,65,60,55,58,62,65,60,55,50,48,52,55,50,45'},
+             {s:'NVDA',n:'NVIDIA',p:'892.44',c:'+4.87',v:'52.3M',pn:'+$12,450',u:1,x:'60,65,70,68,75,80,78,85,90,82,88,92,95,90,85,92,96,88,95,98'},
+             {s:'GOOGL',n:'Alphabet',p:'175.21',c:'-0.84',v:'18.7M',pn:'-$892',u:0,x:'70,72,68,65,62,65,68,70,68,65,62,58,55,52,55,58,52,48,50,45'},
+             {s:'AMZN',n:'Amazon',p:'187.32',c:'+1.56',v:'35.4M',pn:'+$1,168',u:1,x:'50,48,52,55,58,62,60,65,70,68,72,75,78,75,80,82,78,82,85,88'},
+             {s:'META',n:'Meta',p:'512.80',c:'+2.84',v:'28.1M',pn:'+$3,550',u:1,x:'65,68,72,70,75,78,82,80,85,88,90,85,88,92,95,90,88,92,95,98'},
+             {s:'JPM',n:'JPMorgan',p:'198.52',c:'-0.42',v:'12.4M',pn:'-$753',u:0,x:'75,72,68,70,72,68,65,62,65,68,62,58,60,58,55,52,55,58,52,48'}].map(function(r){
+              return '<tr style="border-bottom:1px solid '+t.bd+'"><td style="padding:8px 12px;font-weight:700;color:#448AFF">'+r.s+'</td><td style="padding:8px 12px;color:'+t.t1+'">'+r.n+'</td><td style="padding:8px 12px;text-align:right;font-weight:600;color:'+t.t1+'">'+r.p+'</td><td style="padding:8px 12px;text-align:right;font-weight:600;color:'+(r.u?t.p:'#ff5252')+'">'+r.c+'%</td><td style="padding:4px 6px"><svg width="60" height="20" viewBox="0 0 60 20"><polyline points="'+function(d){var pts=[],v=d.split(',').map(Number),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),rg=mx-mn||1;v.forEach(function(val,i){pts.push((i*3)+','+(18-(val-mn)/rg*16))});return pts.join(' ')}(r.x)+'" fill="none" stroke="'+(r.u?t.p:'#ff5252')+'" stroke-width="1.5" stroke-linecap="round"/></svg></td><td style="padding:8px 12px;text-align:right;color:'+t.t2+'">'+r.v+'</td><td style="padding:8px 12px;text-align:right;font-weight:600;color:'+(r.u?t.p:'#ff5252')+'">'+r.pn+'</td></tr>';
+            }).join('')+
+          '</tbody></table></div></main></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'topnav',html].join('|');
+}
+
+function buildSceneAICopilot(t){
+  var html='<div style="display:flex;min-height:100vh;font-family:Inter,PingFang SC,sans-serif;background:'+t.bg+'">'+
+    '<nav style="width:220px;background:'+t.sb+';color:#fff;padding:20px 0;flex-shrink:0;font-size:12px">'+
+      '<div style="padding:0 16px 20px;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px;display:flex;align-items:center;gap:8px">'+I.zap+' CoPilot AI</div>'+
+      ['客户洞察','销售辅助','工单分析','数据问答','知识库','设置'].map(function(x,i){
+        return '<div style="padding:9px 18px;cursor:pointer;'+(i===0?'background:rgba(99,102,241,.2);color:#c7d2fe;font-weight:600;border-left:2px solid #818cf8':'color:rgba(255,255,255,.7);border-left:2px solid transparent')+'">'+x+'</div>';
+      }).join('')+'</nav>'+
+    '<div style="flex:1;display:flex">'+
+      /* Chat panel */
+      '<div style="flex:1;display:flex;flex-direction:column;max-width:600px;border-right:1px solid '+t.bd+'">'+
+        '<div style="padding:16px 20px;border-bottom:1px solid '+t.bd+';background:'+t.s+'">'+
+          '<h1 style="font-size:18px;font-weight:700;color:'+t.t1+'">客户智能助手</h1>'+
+          '<p style="font-size:11px;color:'+t.t2+';margin-top:2px">AI-powered · 可查询客户数据、生成报告、预测续约风险</p>'+
+        '</div>'+
+        '<div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;background:'+t.bg+'">'+
+          '<div style="align-self:flex-start;background:'+t.pl+';border:1px solid '+t.bd+';border-radius:14px;border-bottom-left-radius:4px;padding:12px 16px;font-size:12px;color:'+t.t1+';max-width:85%;line-height:1.6">'+
+            '你好！我是客户智能助手。我可以帮你：<br>• 查询客户健康度趋势<br>• 分析续约风险<br>• 生成 QBR 报告<br>• 回答客户数据相关问题<br><br>请告诉我你需要什么？</div>'+
+          '<div style="align-self:flex-end;background:'+t.p+';color:#fff;border-radius:14px;border-bottom-right-radius:4px;padding:12px 16px;font-size:12px;max-width:80%;line-height:1.5">'+
+            'CloudPeak 最近健康度下降很快，帮我分析原因</div>'+
+          '<div style="align-self:flex-start;background:'+t.s+';border:1px solid '+t.bd+';border-radius:14px;border-bottom-left-radius:4px;padding:16px;font-size:12px;color:'+t.t1+';max-width:90%;line-height:1.6">'+
+            '<div style="margin-bottom:10px"><strong>CloudPeak 健康度分析</strong></div>'+
+            '<div style="font-size:11px;color:'+t.t2+';margin-bottom:8px">健康分从 68 降至 41（↓39.7%），主要因素：</div>'+
+            '<div style="display:flex;flex-direction:column;gap:6px">'+
+              '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:'+t.pl+';border-radius:6px"><span style="color:#ef4444;font-weight:600">🔴 登录频率</span><span style="color:'+t.t2+'">近 30 天下降 62%，5 个席位未活跃</span></div>'+
+              '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:'+t.pl+';border-radius:6px"><span style="color:#f59e0b;font-weight:600">🟡 功能使用</span><span style="color:'+t.t2+'">Analytics 模块使用率从 78%→42%</span></div>'+
+              '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:'+t.pl+';border-radius:6px"><span style="color:#ef4444;font-weight:600">🔴 支持工单</span><span style="color:'+t.t2+'">本月 +3 条，响应时间偏长</span></div>'+
+            '</div>'+
+            '<div style="margin-top:10px;padding-top:10px;border-top:1px solid '+t.bd+';font-size:11px;color:'+t.t1+'"><strong>建议：</strong>CSM 张明远应在本周安排紧急 touch，重点讨论 Analytics 使用培训。续约日期 8-22，距今天仅 30 天。</div>'+
+            '<div style="margin-top:8px;display:flex;gap:6px;font-size:10px;color:'+t.t2+'">'+
+              '<span style="padding:2px 8px;background:'+t.pl+';border-radius:10px">'+I.chart+' 来源：health-score API</span>'+
+              '<span style="padding:2px 8px;background:'+t.pl+';border-radius:10px">'+I.clipboard+' 来源：tickets DB</span>'+
+            '</div>'+
+          '</div>'+
+          '<div style="display:flex;gap:4px;align-self:flex-start;padding:4px 12px">'+
+            '<span style="width:6px;height:6px;border-radius:50%;background:'+t.p+';animation:pulse 1.4s infinite"></span>'+
+            '<span style="width:6px;height:6px;border-radius:50%;background:'+t.p+';animation:pulse 1.4s .2s infinite"></span>'+
+            '<span style="width:6px;height:6px;border-radius:50%;background:'+t.p+';animation:pulse 1.4s .4s infinite"></span>'+
+          '</div>'+
+        '</div>'+
+        '<div style="padding:14px 20px;border-top:1px solid '+t.bd+';background:'+t.s+'">'+
+          '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">'+
+            '<span style="padding:4px 12px;border-radius:14px;font-size:10px;background:'+t.pl+';color:'+t.p+';cursor:pointer;font-weight:500">'+I.chart+' 最近续约风险</span>'+
+            '<span style="padding:4px 12px;border-radius:14px;font-size:10px;background:'+t.pl+';color:'+t.t2+';cursor:pointer">'+I.trending+' 本月 NPS 趋势</span>'+
+            '<span style="padding:4px 12px;border-radius:14px;font-size:10px;background:'+t.pl+';color:'+t.t2+';cursor:pointer">'+I.clipboard+' 生成 QBR 报告</span>'+
+          '</div>'+
+          '<div style="display:flex;gap:8px">'+
+            '<input placeholder="询问任何客户相关问题..." style="flex:1;padding:10px 14px;border:1px solid '+t.bd+';border-radius:10px;font-size:12px;background:'+t.bg+';color:'+t.t1+';outline:none">'+
+            '<button style="padding:8px 16px;background:'+t.p+';color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer">发送</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      /* Context panel */
+      '<div style="width:280px;background:'+t.s+';padding:20px 16px;overflow-y:auto;flex-shrink:0">'+
+        '<div style="font-size:13px;font-weight:600;color:'+t.t1+';margin-bottom:14px">'+I.clipboard+' 当前上下文</div>'+
+        '<div style="background:'+t.pl+';border-radius:8px;padding:14px;margin-bottom:14px">'+
+          '<div style="font-size:11px;color:'+t.t2+';margin-bottom:4px">聚焦客户</div>'+
+          '<div style="font-size:14px;font-weight:700;color:'+t.t1+'">CloudPeak</div>'+
+          '<div style="font-size:10px;color:'+t.t2+';margin-top:4px">制造 · ARR $18K · 8/22到期</div>'+
+          '<div style="margin-top:8px;display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600;background:#fee2e2;color:#991b1b">高风险</div>'+
+        '</div>'+
+        '<div style="font-size:11px;font-weight:600;color:'+t.t2+';margin-bottom:8px">关联数据源</div>'+
+        '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">'+
+          '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:'+t.t1+';padding:6px 10px;background:'+t.bg+';border-radius:6px">'+I.check+' 健康度 API</div>'+
+          '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:'+t.t1+';padding:6px 10px;background:'+t.bg+';border-radius:6px">'+I.check+' 工单系统</div>'+
+          '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:'+t.t2+';padding:6px 10px;background:'+t.bg+';border-radius:6px">⏳ 使用分析</div>'+
+          '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:'+t.t2+';padding:6px 10px;background:'+t.bg+';border-radius:6px">⏳ NPS 历史</div>'+
+        '</div>'+
+        '<div style="font-size:11px;font-weight:600;color:'+t.t2+';margin-bottom:8px">建议操作</div>'+
+        '<div style="display:flex;flex-direction:column;gap:6px">'+
+          '<button style="text-align:left;padding:8px 12px;border:1px solid '+t.bd+';border-radius:8px;font-size:11px;background:'+t.s+';color:'+t.t1+';cursor:pointer">'+I.calendar+' 安排 CSM Touch</button>'+
+          '<button style="text-align:left;padding:8px 12px;border:1px solid '+t.bd+';border-radius:8px;font-size:11px;background:'+t.s+';color:'+t.t1+';cursor:pointer">'+I.chart+' 生成详细报告</button>'+
+          '<button style="text-align:left;padding:8px 12px;background:'+t.p+';color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">'+I.mail+' 发送预警 CSM</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<style>@keyframes pulse{0%,60%,100%{opacity:.3;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}</style>'+
+  '</div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'sidebar',html].join('|');
+}
+
+function buildSceneAgentFlow(t){
+  var nodes=[
+    {id:1,x:50,y:40,w:'客户创建事件',t:'trigger',d:'当新客户注册时触发'},
+    {id:2,x:50,y:140,w:'健康度评估',t:'action',d:'调用 Health Score API'},
+    {id:3,x:50,y:250,w:'风险判断',t:'condition',d:'健康分 < 60?'},
+    {id:4,x:280,y:230,w:'创建 CSM 任务',t:'action',d:'自动分配 CSM 跟进'},
+    {id:5,x:280,y:290,w:'发送欢迎邮件',t:'action',d:'触发 onboarding 序列'}
+  ];
+  var edges=[[1,2,''],[2,3,''],[3,4,'是'],[3,5,'否']];
+  var palette=[{n:'触发器',c:'#10b981'},{n:'操作',c:'#6366f1'},{n:'条件',c:'#f59e0b'},{n:'AI 步骤',c:'#8b5cf6'},{n:'通知',c:'#ef4444'},{n:'延迟',c:'#6b7280'}];
+  var html='<div style="min-height:100vh;font-family:Inter,PingFang SC,sans-serif;background:'+t.bg+'">'+
+    '<nav style="background:'+t.s+';border-bottom:0.5px solid '+t.bd+';padding:0 20px;display:flex;align-items:center;height:44px;gap:20px;font-size:12px">'+
+      '<span style="font-weight:700;font-size:13px;color:'+t.t1+'">'+I.zap+' AgentFlow</span>'+
+      ['工作流','模板库','运行历史','集成'].map(function(x,i){return '<span style="color:'+(i===0?t.t1:t.t2)+';cursor:pointer;'+(i===0?'font-weight:500':'')+'">'+x+'</span>';}).join('')+
+      '<span style="margin-left:auto;display:flex;align-items:center;gap:8px">'+
+        '<button style="padding:5px 12px;background:'+t.p+';color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer">'+I.play+' 测试运行</button>'+
+        '<button style="padding:5px 12px;border:1px solid '+t.bd+';border-radius:4px;font-size:11px;background:'+t.s+';color:'+t.t1+';cursor:pointer">发布</button>'+
+      '</span></nav>'+
+    '<div style="display:flex;height:calc(100vh - 44px)">'+
+      '<div style="width:170px;background:'+t.s+';border-right:0.5px solid '+t.bd+';padding:14px 10px;overflow-y:auto;flex-shrink:0">'+
+        '<div style="font-size:10px;font-weight:600;color:'+t.t2+';margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">节点面板</div>'+
+        '<div style="display:flex;flex-direction:column;gap:5px">'+
+          palette.map(function(p){return '<div style="padding:7px 10px;border:1px solid '+t.bd+';border-radius:5px;cursor:pointer;font-size:10px;color:'+t.t1+';display:flex;align-items:center;gap:7px"><span style="width:9px;height:9px;border-radius:2px;background:'+p.c+';flex-shrink:0"></span>'+p.n+'</div>';}).join('')+
+        '</div></div>'+
+      '<div style="flex:1;position:relative;background:radial-gradient(circle at 40% 30%,#f8fafc 0%,'+t.bg+' 80%)">'+
+        '<svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none">'+
+          '<defs><marker id="ar" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="'+t.t2+'"/></marker></defs>'+
+          edges.map(function(e){
+            var a=nodes.find(function(n){return n.id===e[0]});
+            var b=nodes.find(function(n){return n.id===e[1]});
+            return '<line x1="'+(a.x+170)+'" y1="'+(a.y+20)+'" x2="'+(b.x)+'" y2="'+(b.y+20)+'" stroke="'+t.t2+'" stroke-width="1.2" marker-end="url(#ar)" stroke-dasharray="4,2"/>'+(e[2]?'<text x="'+(a.x+90)+'" y="'+(a.y+12)+'" fill="'+t.p+'" font-size="9" font-weight="600">'+e[2]+'</text>':'');
+          }).join('')+'</svg>'+
+        nodes.map(function(n){
+          var clr=n.t==='trigger'?'#10b981':n.t==='action'?'#6366f1':n.t==='condition'?'#f59e0b':t.t2;
+          return '<div style="position:absolute;left:'+n.x+'px;top:'+n.y+'px;width:160px;background:'+t.s+';border:1px solid '+t.bd+';border-radius:7px;padding:10px 12px;box-shadow:0 1px 6px rgba(0,0,0,.04);cursor:pointer">'+
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="width:8px;height:8px;border-radius:2px;background:'+clr+';flex-shrink:0"></span><span style="font-size:10px;font-weight:600;color:'+t.t1+'">'+n.w+'</span></div>'+
+            '<div style="font-size:9px;color:'+t.t2+'">'+n.d+'</div></div>';
+        }).join('')+'</div>'+
+      '<div style="width:220px;background:'+t.s+';border-left:0.5px solid '+t.bd+';padding:14px;overflow-y:auto;flex-shrink:0">'+
+        '<div style="font-size:10px;font-weight:600;color:'+t.t2+';margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">节点属性</div>'+
+        '<div style="font-size:12px;font-weight:600;color:'+t.t1+';margin-bottom:10px">健康度评估</div>'+
+        '<div style="font-size:9px;color:'+t.t2+';margin-bottom:3px">API Endpoint</div>'+
+        '<input value="https://api.merchos.com/v2/health-score" style="width:100%;padding:6px 8px;border:1px solid '+t.bd+';border-radius:4px;font-size:10px;background:'+t.bg+';color:'+t.t1+';margin-bottom:10px">'+
+        '<div style="font-size:9px;color:'+t.t2+';margin-bottom:3px">Method</div>'+
+        '<select style="width:100%;padding:6px 8px;border:1px solid '+t.bd+';border-radius:4px;font-size:10px;background:'+t.bg+';color:'+t.t1+';margin-bottom:10px"><option>POST</option><option>GET</option></select>'+
+        '<div style="font-size:9px;color:'+t.t2+';margin-bottom:3px">Timeout / 重试</div>'+
+        '<div style="display:flex;gap:6px"><input value="5000ms" style="flex:1;padding:6px 8px;border:1px solid '+t.bd+';border-radius:4px;font-size:10px;background:'+t.bg+';color:'+t.t1+'"><input value="3" style="width:40px;padding:6px 8px;border:1px solid '+t.bd+';border-radius:4px;font-size:10px;background:'+t.bg+';color:'+t.t1+';text-align:center"></div>'+
+        '<div style="border-top:1px solid '+t.bd+';padding-top:10px;margin-top:10px">'+
+          '<div style="font-size:9px;color:'+t.t2+';margin-bottom:6px">运行统计</div>'+
+          '<div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:3px"><span style="color:'+t.t2+'">成功率</span><span style="color:#10b981;font-weight:600">99.7%</span></div>'+
+          '<div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:3px"><span style="color:'+t.t2+'">平均延迟</span><span style="color:'+t.t1+'">320ms</span></div>'+
+          '<div style="display:flex;justify-content:space-between;font-size:9px"><span style="color:'+t.t2+'">调用量</span><span style="color:'+t.t1+'">12,847/天</span></div>'+
+        '</div></div></div></div>';
+  return [t.bg,t.p,t.ph,t.pl,t.t1,t.t2,t.bd,t.r,t.sh,'topnav',html].join('|');
+}
+
+var scenes={customer:buildSceneCustomer,orders:buildSceneOrders,analytics:buildSceneAnalytics,permissions:buildScenePermission,kanban:buildSceneKanban,finance:buildSceneFinance,aicopilot:buildSceneAICopilot,agentflow:buildSceneAgentFlow};
+
+/* ══ Render ══ */
+function populate(){
+  var s=document.getElementById('styleSelect');
+  Object.keys(SN).forEach(function(k){
+    var o=document.createElement('option');o.value=k;o.textContent=SN[k];s.appendChild(o);
+  });
+}
+function onSceneChange(){
+  var sn=document.getElementById('sceneSelect').value;
+  var c=SC[sn];
+  document.getElementById('styleSelect').value=c.style;
+  document.getElementById('layoutSelect').value=c.layout;
+  document.getElementById('recBadge').textContent='推荐：'+c.rec;
+  updatePreview();
+}
+function updatePreview(){
+  var sk=document.getElementById('styleSelect').value;
+  var lk=document.getElementById('layoutSelect').value;
+  var sn=document.getElementById('sceneSelect').value;
+  var t=TK[sk];
+  var fn=scenes[sn];
+  var parts=fn(t).split('|');
+  var html=parts[parts.length-1];
+
+  var c=document.getElementById('previewFrame');
+  c.innerHTML='';
+  var ifr=document.createElement('iframe');
+  ifr.style.width='100%';ifr.style.height='800px';ifr.style.border='none';
+  c.appendChild(ifr);
+  var d=ifr.contentDocument||ifr.contentWindow.document;
+  d.open();d.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;overflow-y:auto;font-size:13px}*,::before,::after{box-sizing:border-box}button,input,select,textarea,a,.card,tr,[onclick]{transition:all cubic-bezier(0.4,0,0.2,1) 150ms}[style*=transform],[style*=opacity]{transition:all cubic-bezier(0,0,0.2,1) 200ms}</style></head><body>'+html+'</body></html>');d.close();
+}
+
+populate();onSceneChange();
+</script>
+</body>
+</html>

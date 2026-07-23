@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   AGENT: The Tailwind layer above replaces
+   hardcoded color/font/spacing values with
+   DESIGN.md tokens. Do NOT write raw hex codes
+   or px values in JSX — use Tailwind classes.
+   ============================================ */

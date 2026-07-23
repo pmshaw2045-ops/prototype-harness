@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light">
+<title>prototype-harness 交互模式参考</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,'PingFang SC','Microsoft YaHei',sans-serif;background:#f4f5f7;color:#1a1a2e;font-size:14px;line-height:1.6;padding:48px 40px 100px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.sub{font-size:14px;color:#6b7280;margin-bottom:36px;line-height:1.7}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:40px}
+.toc a{font-size:11px;color:#6b7280;text-decoration:none;padding:5px 14px;border-radius:14px;border:1px solid #d1d5db;transition:all .15s;font-weight:500;white-space:nowrap}
+.toc a:hover{border-color:#6366f1;color:#6366f1;background:#eef2ff}
+.sec{margin-bottom:52px}
+.sec-hd{font-size:20px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.sec-sub{font-size:13px;color:#9ca3af;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.demo{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.demo-hd{padding:10px 14px;border-bottom:1px solid #f3f4f6;font-size:11px;font-weight:600;color:#6b7280;display:flex;align-items:center;justify-content:space-between;letter-spacing:.02em}
+.demo-tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600;background:#eef2ff;color:#6366f1}
+.demo-bd{padding:16px;min-height:90px;display:flex;align-items:center;justify-content:center;position:relative;gap:10px;flex-wrap:wrap}
+.demo-bd.col{flex-direction:column;align-items:stretch;gap:8px}
+
+.btn{font-size:12px;padding:7px 16px;border-radius:8px;cursor:pointer;border:none;font-weight:600;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.btn-p{background:#6366f1;color:#fff}.btn-p:hover{background:#4f46e5}
+.btn-s{background:#f3f4f6;color:#374151}.btn-s:hover{background:#e5e7eb}
+.btn-d{background:#fef2f2;color:#dc2626}.btn-d:hover{background:#fee2e2}
+.btn-g{background:transparent;color:#6b7280}.btn-g:hover{background:#f3f4f6}
+.btn-sm{font-size:11px;padding:5px 12px;min-height:32px}
+.input{height:36px;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+.input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:500;background:#f3f4f6;color:#374151;min-height:28px}
+.chip-p{background:#eef2ff;color:#6366f1}.chip-d{background:#fef2f2;color:#dc2626}
+.chip-x{cursor:pointer;font-size:14px;opacity:.4;line-height:1;margin-left:2px}.chip-x:hover{opacity:1}
+.badge{display:inline-flex;font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600;letter-spacing:.02em;min-height:20px;align-items:center}
+.bg{background:#ecfdf5;color:#059669}.br{background:#fef2f2;color:#dc2626}.by{background:#fefce8;color:#d97706}.bb{background:#dbeafe;color:#2563eb}
+.bg2{background:#f3f4f6;color:#6b7280}
+.tgl{width:40px;height:22px;border-radius:11px;background:#d1d5db;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tgl.on{background:#6366f1}.tgl::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}
+.tgl.on::after{left:20px}
+.empty{text-align:center;padding:32px 16px;color:#9ca3af}
+.empty-icon{font-size:32px;margin-bottom:10px}.empty-h{font-size:14px;font-weight:600;color:#6b7280;margin-bottom:4px}.empty-p{font-size:12px;margin-bottom:14px}
+.skel{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:6px}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-l{height:13px;margin-bottom:8px;width:100%}.sk-l:last-child{width:55%}
+.sk-a{width:36px;height:36px;border-radius:50%}
+.spin{width:20px;height:20px;border:2px solid #e5e7eb;border-top-color:#6366f1;border-radius:50%;animation:sp .6s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;width:100%}.pbar-f{height:100%;background:#6366f1;border-radius:3px;transition:width .5s ease}
+.pbar-w{width:100%}
+.steps{display:flex;gap:0;align-items:flex-start;width:100%}
+.step{flex:1;text-align:center;position:relative}
+.step::after{content:'';position:absolute;top:14px;left:calc(50% + 16px);width:calc(100% - 32px);height:2px;background:#e5e7eb}.step:last-child::after{display:none}
+.step.a::after,.step.d::after{background:#6366f1}
+.step-n{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#f3f4f6;color:#9ca3af;margin-bottom:6px;position:relative;z-index:1}
+.step.a .step-n,.step.d .step-n{background:#6366f1;color:#fff}
+.step-l{font-size:10px;color:#9ca3af}.step.a .step-l{color:#6366f1;font-weight:600}.step.d .step-l{color:#374151}
+.itbl{width:100%;border-collapse:collapse;font-size:12px}
+.itbl th{text-align:left;padding:8px 12px;background:#f9fafb;font-weight:600;color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e5e7eb;cursor:pointer}
+.itbl th:hover{color:#374151}
+.itbl td{padding:9px 12px;border-bottom:1px solid #f3f4f6}.itbl tr:hover td{background:#f9fafb}
+.hcard{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;cursor:pointer;transition:all .2s ease}
+.hcard:hover{border-color:#6366f1;box-shadow:0 4px 16px rgba(99,102,241,.1);transform:translateY(-2px)}
+.fld{display:flex;flex-direction:column;gap:4px}.fld label{font-size:12px;font-weight:500}
+.fld .err{font-size:11px;color:#dc2626;display:none}.fld.err .input{border-color:#dc2626}.fld.err .err{display:block}
+.pg{display:flex;gap:2px;align-items:center}.pg-i{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:1px solid transparent;color:#6b7280;transition:all .1s;font-weight:500}
+.pg-i:hover{border-color:#d1d5db}.pg-i.a{background:#6366f1;color:#fff;border-color:#6366f1}.pg-i.dis{color:#d1d5db;cursor:default}
+.pg-n{font-size:11px;color:#9ca3af;margin-left:12px}
+.tt-wrap{position:relative;display:inline-block}
+.tt{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;font-size:11px;padding:6px 12px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:50;font-weight:400}
+.tt::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1e293b}
+.tt-wrap:hover .tt{opacity:1}
+/* ── v2: AI-Native & New Interaction Patterns ── */
+.chat-c{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
+.chat-bubble{padding:10px 14px;border-radius:14px;font-size:12px;line-height:1.5;max-width:85%}
+.chat-bubble.user{align-self:flex-end;background:#6366f1;color:#fff;border-bottom-right-radius:4px}
+.chat-bubble.ai{align-self:flex-start;background:#f3f4f6;color:#374151;border:0.5px solid #e5e7eb;border-bottom-left-radius:4px}
+.chat-bubble.sys{align-self:center;background:transparent;color:#9ca3af;font-size:11px;text-align:center;max-width:100%}
+.typing-dots{display:flex;gap:4px;padding:4px 14px}.typing-dots span{width:6px;height:6px;border-radius:50%;background:#6366f1;animation:td-pulse 1.4s infinite}.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes td-pulse{0%,60%,100%{opacity:.2;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+@keyframes stream-cursor{0%,100%{opacity:1}50%{opacity:0}}
+.stream-text{position:relative}.stream-text::after{content:'|';animation:stream-cursor .8s infinite;color:#6366f1;font-weight:700}
+.prompt-suggest{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.prompt-chip{padding:5px 12px;border-radius:14px;font-size:11px;background:#eef2ff;color:#6366f1;cursor:pointer;border:1px solid transparent;transition:all .12s;font-weight:500}
+.prompt-chip:hover{background:#6366f1;color:#fff}
+.ai-inline-btn{position:relative;display:inline-flex}.ai-inline-btn .float-btn{position:absolute;top:-8px;right:-8px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:600;color:#6366f1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);white-space:nowrap;opacity:0;transform:translateY(4px);transition:all .15s;pointer-events:none}.ai-inline-btn:hover .float-btn{opacity:1;transform:translateY(0);pointer-events:auto}
+.cmd-overlay{background:rgba(0,0,0,.5);border-radius:12px;padding:8px;width:320px}.cmd-input{padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;width:100%;outline:none;background:#fff}.cmd-result{padding:6px 10px;font-size:12px;cursor:pointer;border-radius:6px;display:flex;align-items:center;gap:8px;transition:background .1s}.cmd-result:hover,.cmd-result.sel{background:#f3f4f6}.cmd-kbd{font-size:10px;padding:2px 6px;border-radius:4px;background:#f3f4f6;color:#6b7280;font-family:JetBrains Mono,monospace;margin-left:auto}
+.batch-bar{padding:8px 14px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;gap:10px;font-size:12px;width:100%}
+.drag-item{padding:10px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;display:flex;align-items:center;gap:10px;cursor:grab;transition:all .15s;margin-bottom:4px;width:100%}.drag-item:hover{border-color:#6366f1;box-shadow:0 2px 8px rgba(99,102,241,.08)}.drag-item:active{cursor:grabbing;opacity:.7}.drag-handle{color:#d1d5db;font-size:16px;cursor:grab}
+.drop-zone{border:2px dashed #d1d5db;border-radius:8px;padding:20px;text-align:center;color:#9ca3af;font-size:12px;transition:all .15s;width:100%}.drop-zone.active{border-color:#6366f1;background:#eef2ff;color:#6366f1}
+.focus-ring-demo{padding:6px 12px;border-radius:6px;font-size:12px;outline:none}.focus-ring-1:focus{outline:2px solid #6366f1;outline-offset:2px}.focus-ring-2:focus{box-shadow:0 0 0 3px rgba(99,102,241,.3);border-color:#6366f1}.focus-ring-3:focus{outline:2px solid #6366f1;outline-offset:-2px}
+.high-contrast{border:2px solid #000;background:#fff;color:#000;padding:8px 14px;border-radius:4px;font-size:12px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.btn,.hcard,.doc-card{transition:none!important}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+@media(max-width:800px){body{padding:16px 12px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>🧩 交互模式参考</h1>
+<p class="sub">B 端系统最常见的交互组件与状态。Agent 写原型时以此文件中的组件为范本，用户可在 Checkpoint 时指定「我要这种弹窗」。</p>
+
+<div style="background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid #c4b5fd;border-radius:12px;padding:16px 20px;margin-bottom:32px;display:flex;align-items:flex-start;gap:14px">
+  <span style="font-size:24px;flex-shrink:0">🎬</span>
+  <div style="font-size:13px;line-height:1.7;color:#4c1d95">
+    <strong>想看真实场景？</strong> 本文件是组件级参考目录（Agent 复制粘贴用）。<br>
+    打开 <a href="kitchen-sink.html" style="color:#7c3aed;font-weight:700">kitchen-sink.html</a> 查看 6 个完整 B 端场景的实时渲染效果——这些场景正是由本文件中的组件组合而成的。<br>
+    <span style="font-size:11px;color:#7c3aed">客户成功平台 · 订单管理 · 数据分析 · 权限配置 · 项目看板 · 金融终端</span>
+  </div>
+</div>
+
+<!-- TOC generated by JS -->
+
+<script>
+var I={search:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',alert:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>',info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',edit:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',trash:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',copy:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',share:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>',user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',settings:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>',logout:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',notif:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',chevron:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>',plus:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',send:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'};
+
+var s=function(id,title,sub,tags,htmls){
+  var h='<div class="sec" id="'+id+'"><div class="sec-hd">'+title+'</div><div class="sec-sub">'+sub+'</div><div class="grid">';
+  htmls.forEach(function(d,i){
+    h+='<div class="demo"><div class="demo-hd"><span>'+d[0]+'</span><span class="demo-tag">'+(tags[i]||'')+'</span></div><div class="demo-bd'+(d[2]||'')+'">'+d[1]+'</div></div>';
+  });
+  h+='</div></div>';
+  return h;
+};
+
+var body='';
+
+// Modal
+body+=s('modal','📦 Modal 弹窗','阻断式弹窗——用于确认、表单、详情。用户必须处理弹窗后才能继续。',['blocking','medium','large'],[
+['确认弹窗','<div style="text-align:center"><p style="font-size:13px;color:#6b7280;margin-bottom:4px">删除后数据不可恢复</p><p style="font-size:13px;color:#6b7280;margin-bottom:14px">确定要删除「Q3 产品迭代」吗？</p><div style="display:flex;gap:8px;justify-content:center"><button class="btn btn-s btn-sm">取消</button><button class="btn btn-d btn-sm">确认删除</button></div></div>'],
+['表单弹窗','<div style="width:100%"><div style="font-weight:600;font-size:14px;margin-bottom:2px">新建任务</div><div style="font-size:11px;color:#9ca3af;margin-bottom:12px">填写任务基本信息</div><input class="input" placeholder="任务名称" style="margin-bottom:8px"><input class="input" placeholder="负责人" style="margin-bottom:8px"><div style="display:flex;gap:8px;margin-bottom:12px"><input class="input" placeholder="截止日期" style="flex:1"><select class="input" style="width:80px"><option>P1</option><option>P2</option><option>P3</option></select></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-s btn-sm">取消</button><button class="btn btn-p btn-sm">创建</button></div></div>'],
+['详情弹窗','<div style="width:100%"><div style="font-weight:600;font-size:14px;margin-bottom:10px">订单 #2024-0722-001</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:14px"><div><span style="color:#9ca3af">客户：</span>张明远</div><div><span style="color:#9ca3af">金额：</span>¥328.00</div><div><span style="color:#9ca3af">状态：</span><span class="badge bg">已完成</span></div><div><span style="color:#9ca3af">时间：</span>07-22 15:32</div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-g btn-sm">打印</button><button class="btn btn-p btn-sm">编辑</button></div></div>']
+]);
+
+// Drawer
+body+=s('drawer','🗂 侧边抽屉','非阻断式面板——从右侧滑入。用于详情、快速编辑、筛选面板。',['最常用','filter'],[
+['详情抽屉','<div style="display:flex;gap:12px;width:100%"><div style="flex:1;font-size:12px;border-right:1px solid #f3f4f6;padding-right:12px"><div style="font-weight:600;margin-bottom:6px;font-size:13px">任务列表</div>'+[['客户健康度模型','P1 · 张 · 60%'],['← 数据看板改版','P1 · 李 · 30%','active'],['API 性能优化','P1 · 张 · 80%']].map(function(d,i){return'<div style="background:#fff;border:1px solid '+(d[2]?'#6366f1':'#e5e7eb')+';border-radius:8px;padding:10px 12px;margin-bottom:4px;font-size:11px;cursor:pointer;transition:all .15s;'+(d[2]?'background:#eef2ff':'')+'" onmouseover="if(!'+!!d[2]+')this.style.borderColor=\'#6366f1\';this.style.background=\'#f9fafb\'" onmouseout="if(!'+!!d[2]+')this.style.borderColor=\'#e5e7eb\';this.style.background=\'\'"><b>'+d[0]+'</b><br><span style="color:#9ca3af">'+d[1]+'</span></div>'}).join('')+'</div><div style="width:200px;border:1px solid #e5e7eb;border-radius:10px;padding:14px;font-size:12px;background:#fafafa"><div style="font-weight:600;margin-bottom:10px">数据看板改版</div><div style="margin-bottom:4px"><span style="color:#9ca3af">负责人：</span>李思雨</div><div style="margin-bottom:4px"><span style="color:#9ca3af">进度：</span>30%</div><div style="font-size:11px;color:#9ca3af;margin-top:8px;padding-top:8px;border-top:1px solid #e5e7eb">选中列表项 → 右侧滑入详情</div></div></div>'],
+['筛选抽屉','<div style="width:100%"><div style="font-weight:600;font-size:13px;margin-bottom:12px">'+I.search+' 高级筛选</div><div class="fld" style="margin-bottom:10px"><label>状态</label><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip chip-p">全部</span><span class="chip">待处理</span><span class="chip">进行中</span><span class="chip">已完成</span></div></div><div class="fld" style="margin-bottom:10px"><label>优先级</label><div style="display:flex;gap:12px"><label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" checked style="accent-color:#6366f1">P1</label><label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" checked style="accent-color:#6366f1">P2</label><label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" style="accent-color:#6366f1">P3</label></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-s btn-sm">重置</button><button class="btn btn-p btn-sm">应用</button></div></div>']
+]);
+
+// Toast
+body+=s('toast','🔔 Toast 通知','非阻断式反馈——操作后短暂显示，3-5 秒自动消失。',['四种类型','','位置规则'],[
+['四种类型','<div style="display:flex;flex-direction:column;gap:6px;width:100%">'+[['✅ 保存成功','数据已同步','#16a34a'],['❌ 删除失败','该任务有关联子任务','#dc2626'],['⚠️ 自动保存关闭','将在 30 秒后停止','#f59e0b'],['ℹ️ v2.14.3 已可用','点击更新','#6366f1']].map(function(d){return'<div style="padding:10px 14px;border-radius:8px;border-left:3px solid '+d[2]+';background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04);font-size:12px;display:flex;align-items:center;gap:8px"><span style="font-size:14px">'+d[0].split(' ')[0]+'</span><span style="flex:1">'+d[1]+'</span>'+I.x+'</div>'}).join('')+'</div>'],
+['位置与时机','<div style="display:flex;flex-direction:column;gap:10px;font-size:12px;color:#6b7280;width:100%"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">↗️</span> 右上角 · 不遮挡主操作区</div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">⏱️</span> 3-5 秒自动消失</div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">📋</span> 多条堆叠 · 不互相覆盖</div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">🎯</span> ✓=绿 · ✗=红 · ⚠=黄 · ℹ=蓝</div></div>']
+]);
+
+// Tooltip
+body+=s('tooltip','💬 Tooltip / Popover','悬停或点击触发的轻量信息。Hover Tooltip 简短解释，Click Popover 复杂交互。',['Hover','Click'],[
+['Hover Tooltip','<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'+[['客户健康度','基于 12 个维度加权计算，每日更新'],['删除','请先取消关联任务后再删除'],['已认证','企业资质已通过第三方审核']].map(function(d){return'<div class="tt-wrap"><span style="font-size:12px;color:#6b7280;cursor:help;border-bottom:1px dashed #9ca3af">'+d[0]+'</span><div class="tt">'+d[1]+'</div></div>'}).join('')+'</div>'],
+['Click Popover','<div style="display:flex;gap:12px;align-items:flex-start"><div style="position:relative"><button class="btn btn-s btn-sm" onclick="var n=this.nextElementSibling;n.style.display=n.style.display==\'block\'?\'\':\'block\'">'+I.chevron+' 更多</button><div style="position:absolute;top:100%;left:0;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);min-width:140px;display:none;z-index:10;overflow:hidden;margin-top:4px"><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s" onmouseover="this.style.background=\'#f3f4f6\'" onmouseout="this.style.background=\'\'">'+I.edit+' 编辑</div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s" onmouseover="this.style.background=\'#f3f4f6\'" onmouseout="this.style.background=\'\'">'+I.copy+' 复制</div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s" onmouseover="this.style.background=\'#f3f4f6\'" onmouseout="this.style.background=\'\'">'+I.share+' 分享</div><div style="height:1px;background:#f3f4f6"></div><div style="padding:8px 14px;font-size:12px;cursor:pointer;color:#dc2626;display:flex;align-items:center;gap:8px;transition:background .1s" onmouseover="this.style.background=\'#f3f4f6\'" onmouseout="this.style.background=\'\'">'+I.trash+' 删除</div></div></div><div style="position:relative"><button class="btn btn-g btn-sm" onclick="var n=this.nextElementSibling;n.style.display=n.style.display==\'block\'?\'\':\'block\'">'+I.notif+' 通知</button><div style="position:absolute;top:100%;left:0;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);width:220px;display:none;z-index:10;padding:8px;margin-top:4px"><div style="font-size:12px;display:flex;align-items:center;justify-content:space-between;padding:6px 8px"><span>邮件通知</span><div class="tgl on"></div></div><div style="font-size:12px;display:flex;align-items:center;justify-content:space-between;padding:6px 8px"><span>短信通知</span><div class="tgl"></div></div><div style="font-size:12px;display:flex;align-items:center;justify-content:space-between;padding:6px 8px"><span>站内通知</span><div class="tgl on"></div></div></div></div></div>']
+]);
+
+// Dropdown
+body+=s('dropdown','📋 下拉菜单','点击触发的选项列表。用于操作菜单、用户菜单。',['操作菜单','用户菜单'],[
+['操作菜单','<div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;min-width:160px"><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.edit+' 编辑信息</div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.user+' 分配负责人</div><div style="height:1px;background:#f3f4f6"></div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.copy+' 复制链接</div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.share+' 导出报告</div><div style="height:1px;background:#f3f4f6"></div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#dc2626">'+I.trash+' 删除任务</div></div>'],
+['用户菜单','<div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;min-width:200px"><div style="padding:12px 14px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:10px"><div style="width:32px;height:32px;border-radius:8px;background:#6366f1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">张</div><div><div style="font-size:12px;font-weight:600">张明远</div><div style="font-size:10px;color:#9ca3af">admin@co.cn</div></div></div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.settings+' 个人设置</div><div style="height:1px;background:#f3f4f6"></div><div style="padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px">'+I.logout+' 退出登录</div></div>']
+]);
+
+// Table
+body+=s('table','📊 数据表格','排序、行选择、行 Hover、批量操作——B 端表格标准交互。',['排序+选择','批量操作'],[
+['排序+选择','<div style="width:100%"><table class="itbl"><thead><tr><th>名称 ▼</th><th>状态</th><th>优先级</th><th>截止</th></tr></thead><tbody><tr><td>客户健康度模型</td><td><span class="badge bb">进行中</span></td><td>P1</td><td>08-15</td></tr><tr style="background:#eef2ff"><td>续约预测优化</td><td><span class="badge by">待开始</span></td><td>P2</td><td>08-22</td></tr><tr><td>API 性能优化</td><td><span class="badge bb">进行中</span></td><td>P1</td><td>08-08</td></tr><tr><td>SSO 单点登录</td><td><span class="badge bg">已完成</span></td><td>P1</td><td>07-15</td></tr></tbody></table><div style="font-size:10px;color:#9ca3af;margin-top:6px">点击表头排序 · 点击行选中 · Hover 高亮</div></div>'],
+['批量操作','<div style="width:100%"><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#eef2ff;border-radius:8px;font-size:12px;margin-bottom:8px"><span style="color:#6366f1;font-weight:600">已选 3 项</span><div style="flex:1"></div><button class="btn btn-p btn-sm">批量分配</button><button class="btn btn-s btn-sm">导出</button><button class="btn btn-d btn-sm">批量删除</button></div><table class="itbl"><thead><tr><th style="width:30px"><input type="checkbox" checked style="accent-color:#6366f1"></th><th>名称</th><th>负责人</th></tr></thead><tbody><tr><td><input type="checkbox" checked style="accent-color:#6366f1"></td><td>评分模型</td><td>张</td></tr><tr><td><input type="checkbox" checked style="accent-color:#6366f1"></td><td>看板改版</td><td>李</td></tr><tr><td><input type="checkbox" checked style="accent-color:#6366f1"></td><td>性能优化</td><td>王</td></tr><tr><td><input type="checkbox"></td><td>SSO 登录</td><td>赵</td></tr></tbody></table></div>']
+]);
+
+// Form
+body+=s('form','✅ 表单校验','即时反馈——失焦触发校验，不等提交。',['即时校验','密码强度'],[
+['即时校验','<div style="width:100%;display:flex;flex-direction:column;gap:10px"><div class="fld err"><label>邮箱地址</label><input class="input" value="zhang@company"><span class="err" style="display:block">请输入有效的邮箱地址</span></div><div class="fld"><label>手机号码</label><input class="input" value="13812345678" style="border-color:#16a34a"></div><div class="fld"><label>项目名称</label><input class="input" placeholder="请输入（必填）"><span class="err">项目名称不能为空</span></div><button class="btn btn-p btn-sm" style="align-self:flex-end">提交</button></div>'],
+['密码强度','<div style="width:100%;display:flex;flex-direction:column;gap:8px"><div class="fld"><label>新密码</label><input class="input" type="password" value="MyP@ss2024!"></div><div class="pbar-w"><div class="pbar"><div class="pbar-f" style="width:85%;background:#16a34a"></div></div><div style="font-size:11px;color:#16a34a;text-align:right;margin-top:4px;font-weight:500">强 · 大小写+数字+符号</div></div><div class="fld"><label>确认密码</label><input class="input" type="password" value="MyP@ss2024!" style="border-color:#16a34a"></div><div style="font-size:11px;color:#16a34a">'+I.check+' 两次密码一致</div></div>']
+]);
+
+// Loading
+body+=s('loading','⏳ 加载状态','骨架屏、Spinner、内联加载。',['骨架屏','Spinner'],[
+['骨架屏','<div style="width:100%;display:flex;flex-direction:column;gap:12px">'+[1,2,3].map(function(){return'<div style="display:flex;gap:10px"><div class="skel sk-a"></div><div style="flex:1"><div class="skel sk-l"></div><div class="skel sk-l"></div></div></div>'}).join('')+'</div>'],
+['Spinner','<div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280"><span class="spin"></span> 正在加载...</div><button class="btn btn-p btn-sm" style="display:flex;align-items:center;gap:6px"><span class="spin" style="width:14px;height:14px;border-color:#fff;border-right-color:transparent"></span> 保存中...</button></div>']
+]);
+
+// Empty
+body+=s('empty','📭 空状态 / 错误','引导用户下一步该做什么——无数据、搜索无果、无权限、加载失败。',['无数据','搜索无果','无权限','加载失败'],[
+['无数据','<div class="empty"><div class="empty-icon">📋</div><div class="empty-h">还没有任何任务</div><div class="empty-p">创建第一个任务开始跟踪进度</div><button class="btn btn-p btn-sm">'+I.plus+' 新建任务</button></div>'],
+['搜索无果','<div class="empty"><div class="empty-icon">'+I.search+'</div><div class="empty-h">未找到匹配结果</div><div class="empty-p">试试调整搜索词或筛选条件</div><button class="btn btn-s btn-sm">清除筛选</button></div>'],
+['无权限','<div class="empty"><div class="empty-icon">🔒</div><div class="empty-h">无访问权限</div><div class="empty-p">请联系管理员开通</div><button class="btn btn-s btn-sm">返回首页</button></div>'],
+['加载失败','<div class="empty"><div class="empty-icon">'+I.alert+'</div><div class="empty-h">数据加载失败</div><div class="empty-p">网络异常，请检查后重试</div><button class="btn btn-p btn-sm">重新加载</button></div>']
+]);
+
+// Badge
+body+=s('badge','🏷 徽标 / 标签','状态标记、数量徽标、可移除标签。',['状态Badge','数量徽标','可移除标签'],[
+['状态Badge','<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge bg"><span style="width:6px;height:6px;border-radius:50%;background:#16a34a;display:inline-block;margin-right:4px"></span>在线</span><span class="badge br"><span style="width:6px;height:6px;border-radius:50%;background:#dc2626;display:inline-block;margin-right:4px"></span>离线</span><span class="badge bb">进行中</span><span class="badge bg">已完成</span><span class="badge br">已取消</span></div>'],
+['数量徽标','<div style="display:flex;gap:20px;align-items:center"><span style="position:relative;font-size:20px">📨<span style="position:absolute;top:-8px;right:-14px;background:#dc2626;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px">12</span></span><span style="position:relative;font-size:20px">🔔<span style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:#dc2626"></span></span></div>'],
+['可移除标签','<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip chip-p">P0 · 紧急<span class="chip-x">×</span></span><span class="chip">前端<span class="chip-x">×</span></span><span class="chip">Q3 Sprint<span class="chip-x">×</span></span><span style="font-size:11px;color:#9ca3af;cursor:pointer;padding:4px 10px;border:1px dashed #d1d5db;border-radius:14px;transition:all .15s" onmouseover="this.style.borderColor=\'#6366f1\';this.style.color=\'#6366f1\'" onmouseout="this.style.borderColor=\'#d1d5db\';this.style.color=\'#9ca3af\'">+ 添加</span></div>']
+]);
+
+// Steps
+body+=s('steps','🪜 步骤条','多步骤流程的进度指示——注册、配置、审批。',['标准','带描述'],[
+['标准步骤条','<div style="width:100%"><div class="steps"><div class="step d"><div class="step-n">✓</div><div class="step-l">基本信息</div></div><div class="step d"><div class="step-n">✓</div><div class="step-l">字段匹配</div></div><div class="step a"><div class="step-n">3</div><div class="step-l">预览确认</div></div><div class="step"><div class="step-n">4</div><div class="step-l">提交上架</div></div></div><div style="font-size:11px;color:#6b7280;margin-top:12px;text-align:center">当前：预览确认</div></div>'],
+['带描述','<div style="width:100%">'+[['项目初始化','已完成 · 7月18日',true,true],['字段匹配配置','进行中 · 预计 2 天',false,true],['预览与发布','等待中',false,false]].map(function(d,i){return'<div style="display:flex;gap:12px;padding:8px 0"><div style="width:28px;height:28px;border-radius:50%;background:'+(d[2]?'#6366f1':'#f3f4f6')+';color:'+(d[2]?'#fff':'#9ca3af')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;z-index:1">'+(d[2]?'✓':(i+1))+'</div><div><div style="font-weight:500;font-size:13px;color:'+(d[3]?'#1a1a2e':'#9ca3af')+'">'+d[0]+'</div><div style="font-size:11px;color:'+(d[3]?'#6b7280':'#d1d5db')+'">'+d[1]+'</div></div></div>'+(i<2?'<div style="width:2px;height:12px;margin-left:13px;background:'+(d[2]?'#6366f1':'#e5e7eb')+'"></div>':'')}).join('')+'</div>']
+]);
+
+// Toggle
+body+=s('toggle','🔘 开关 / 选择','Toggle 开关、Radio 单选、Checkbox 复选。',['Toggle','Radio+Checkbox'],[
+['Toggle','<div style="display:flex;flex-direction:column;gap:8px;width:100%">'+[['启用自动保存',true],['邮件通知',false],['深色模式',false],['开发者模式',true]].map(function(d){return'<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0"><span style="font-size:12px">'+d[0]+'</span><div class="tgl'+(d[1]?' on':'')+'"></div></div>'}).join('')+'</div>'],
+['Radio+Checkbox','<div style="display:flex;flex-direction:column;gap:10px;width:100%"><div style="font-size:11px;font-weight:600;color:#6b7280">通知方式（单选）</div><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="radio" name="n" checked style="accent-color:#6366f1">邮件 + 站内信</label><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="radio" name="n" style="accent-color:#6366f1">仅站内信</label><div style="font-size:11px;font-weight:600;color:#6b7280;margin-top:4px">导出字段（多选）</div><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" checked style="accent-color:#6366f1">客户名称</label><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" checked style="accent-color:#6366f1">健康度评分</label><label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" style="accent-color:#6366f1">续约概率</label></div>']
+]);
+
+// Pagination
+body+=s('pagination','📄 分页','数字分页、每页条数、总数统计。',['数字','紧凑'],[
+['数字分页','<div class="pg"><div class="pg-i dis">◀</div><div class="pg-i a">1</div><div class="pg-i">2</div><div class="pg-i">3</div><div class="pg-i">...</div><div class="pg-i">12</div><div class="pg-i">▶</div><span class="pg-n">共 118 条</span></div>'],
+['紧凑分页','<div style="display:flex;align-items:center;gap:12px;font-size:12px"><span style="color:#6b7280">每页</span><select class="input" style="width:60px;height:30px;font-size:11px"><option>10</option><option>20</option><option>50</option></select><span style="color:#6b7280">条</span><div class="pg" style="margin-left:4px"><div class="pg-i dis">◀</div><div class="pg-i a">1</div><div class="pg-i">2</div><div class="pg-i">3</div><div class="pg-i">▶</div></div><span class="pg-n">1-10 / 118</span></div>']
+]);
+
+// Progress
+body+=s('progress','📊 进度条','完成度可视化——条形、环形。',['条形','环形'],[
+['条形进度','<div style="width:100%;display:flex;flex-direction:column;gap:14px"><div class="pbar-w"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>项目进度</span><span style="color:#6366f1;font-weight:600">65%</span></div><div class="pbar"><div class="pbar-f" style="width:65%"></div></div></div><div class="pbar-w"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>API 优化</span><span style="color:#f59e0b;font-weight:600">30%</span></div><div class="pbar"><div class="pbar-f" style="width:30%;background:#f59e0b"></div></div></div></div>'],
+['环形进度','<div style="display:flex;gap:24px">'+[['78%','#6366f1','健康度'],['42%','#f59e0b','续约率']].map(function(d){return'<div style="text-align:center"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#e5e7eb" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+d[1]+'" stroke-width="6" stroke-dasharray="163" stroke-dashoffset="'+(163-(163*parseInt(d[0])/100)).toFixed(0)+'" stroke-linecap="round" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="'+d[1]+'">'+d[0]+'</text></svg><div style="font-size:11px;color:#9ca3af;margin-top:4px">'+d[2]+'</div></div>'}).join('')+'</div>']
+]);
+
+// Hover
+body+=s('hover','✨ Hover 反馈','卡片浮起、行高亮、按钮四态（normal/hover/disabled/loading）。',['卡片','按钮四态'],[
+['卡片 Hover 浮起','<div style="display:flex;gap:10px;width:100%"><div class="hcard" style="flex:1;text-align:center"><div style="font-size:20px;margin-bottom:6px">📊</div><div style="font-size:12px;font-weight:600">数据看板</div><div style="font-size:10px;color:#9ca3af">浮起+紫边框+阴影</div></div><div class="hcard" style="flex:1;text-align:center"><div style="font-size:20px;margin-bottom:6px">👥</div><div style="font-size:12px;font-weight:600">客户管理</div><div style="font-size:10px;color:#9ca3af">translateY(-2px)</div></div></div>'],
+['按钮四态','<div style="width:100%;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px"><button class="btn btn-p btn-sm">Normal</button><button class="btn btn-p btn-sm" style="background:#4f46e5">Hover</button><button class="btn btn-p btn-sm" style="opacity:.4;cursor:default">Disabled</button><button class="btn btn-p btn-sm"><span class="spin" style="width:12px;height:12px;border-color:#fff;border-right-color:transparent"></span>Loading</button></div><div style="display:flex;gap:6px"><button class="btn btn-s btn-sm">Normal</button><button class="btn btn-s btn-sm" style="background:#e5e7eb">Hover</button><button class="btn btn-s btn-sm" style="opacity:.4;cursor:default">Disabled</button></div><div style="display:flex;gap:6px"><button class="btn btn-d btn-sm">Normal</button><button class="btn btn-d btn-sm" style="background:#fee2e2">Hover</button></div></div>']
+]);
+
+// ── v2: AI-Native Interaction Patterns ──
+
+// Chat UI
+body+=s('chat','🤖 AI 对话界面','对话气泡、多轮对话、消息状态。AI-native 产品的基础交互单元。',['对话气泡','消息状态'], [
+['对话气泡','<div class="chat-c"><div class="chat-bubble sys">今天 14:32</div><div class="chat-bubble user">帮我分析 Q3 客户健康度趋势</div><div class="chat-bubble ai">好的，Q3 健康度概览：<br>✅ <b>182 位健康</b>（74%）<br>⚠️ <b>48 位预警</b>（19%）<br>🔴 <b>17 位严重</b>（7%）</div><div class="chat-bubble user">哪些客户风险最高？</div><div class="typing-dots"><span></span><span></span><span></span></div></div>'],
+['消息状态','<div class="chat-c"><div class="chat-bubble user" style="opacity:.5">发送中...</div><div class="chat-bubble user">已发送 ✓</div><div class="chat-bubble ai" style="border-color:#ef4444;background:#fef2f2"><span style="color:#dc2626">⚠️ 生成失败</span><br><button class="btn btn-s btn-sm" style="margin-top:4px">重试</button></div></div>']
+]);
+
+// Streaming Text
+body+=s('streaming','📝 流式文本','逐字出现、三点脉冲、代码块——AI 输出实时反馈的几种模式。',['逐字','三点脉冲'], [
+['逐字出现','<div style="width:100%;font-size:13px;line-height:1.6"><span class="stream-text">正在分析 Q3 客户数据，已识别出 3 个关键趋势</span></div><div style="font-size:10px;color:#9ca3af;margin-top:4px">CSS animation 模拟，实际场景中由 SSE 驱动</div>'],
+['三点脉冲','<div style="display:flex;flex-direction:column;gap:10px;width:100%"><div style="font-size:12px;color:#6b7280">AI 正在思考</div><div class="typing-dots"><span></span><span></span><span></span></div><div style="font-size:10px;color:#9ca3af;margin-top:4px">三点依次闪烁（animation-delay: 0s, 0.2s, 0.4s）</div></div>']
+]);
+
+// Prompt Bar
+body+=s('prompt','💬 Prompt 输入框','多行输入、@mention、/快捷指令、建议 chip。AI 产品输入体验的核心组件。',['基础','增强'], [
+['基础 Prompt','<div style="width:100%"><div class="prompt-suggest"><span class="prompt-chip">📊 生成本周报表</span><span class="prompt-chip">🔍 分析客户流失</span><span class="prompt-chip">✏️ 起草续约邮件</span></div><textarea class="input" style="height:60px;resize:none" placeholder="描述你的需求...">帮我总结上周客户成功数据</textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:10px;color:#9ca3af">12/2000</span><button class="btn btn-p btn-sm">'+I.send+' 发送</button></div></div>'],
+['增强 Prompt','<div style="width:100%"><div style="padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;font-size:12px;display:flex;align-items:center;gap:12px"><span class="chip chip-p">@客户数据</span><span class="chip">/summarize</span><span class="chip">📎 Q3-report.pdf</span><span style="color:#9ca3af;font-size:11px;margin-left:auto">⌘↵ 发送</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="prompt-chip">@客户数据</span><span class="prompt-chip">@销售记录</span><span class="prompt-chip">/summarize</span><span class="prompt-chip">/explain</span><span class="prompt-chip">/translate</span></div></div>']
+]);
+
+// Inline AI
+body+=s('inline-ai','✨ 内联 AI 操作','文本选中浮起 AI 按钮、改写面板——AI 融入内容编辑的标准模式。',['浮起按钮','改写面板'], [
+['浮起按钮','<div style="width:100%"><div class="ai-inline-btn"><p style="font-size:12px;color:#374151;margin:0;cursor:text;padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;width:100%">Q3 客户健康度整体呈上升趋势，但部分关键客户存在流失风险，需要重点关注续约策略的调整和执行。</p><div class="float-btn">✨ AI 改进</div></div></div>'],
+['Diff 对比','<div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px"><div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#fef2f2"><div style="font-weight:600;color:#dc2626;margin-bottom:4px">— 原文</div>存在流失风险，需要重点关注</div><div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#ecfdf5"><div style="font-weight:600;color:#16a34a;margin-bottom:4px">+ AI 改写</div>识别出 17 位高风险客户，建议优先启动续约流程</div><div style="grid-column:span 2;display:flex;gap:6px;justify-content:flex-end;margin-top:4px"><button class="btn btn-s btn-sm">拒绝</button><button class="btn btn-p btn-sm">接受</button></div></div>']
+]);
+
+// AI Content Card
+body+=s('ai-card','🃏 AI 生成内容卡片','置信度标记、来源引用、👍👎 反馈。AI 产出的可信度可视化和质量控制。',['置信度','反馈'], [
+['置信度卡片','<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;width:100%;background:#fff"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:11px;font-weight:600;background:#eef2ff;color:#6366f1;padding:2px 8px;border-radius:6px">✨ AI 生成</span><span style="font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600;background:#ecfdf5;color:#16a34a">92% 置信</span></div><div style="font-size:12px;line-height:1.5;margin-bottom:8px">该客户在过去 90 天内登录频次下降 34%，工单提交量增加 2.3 倍，建议 CSM 在 7 天内安排触达。</div><div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af"><span>来源：行为数据 + 工单系统</span><span style="display:flex;gap:6px"><span style="cursor:pointer;color:#16a34a">👍 12</span><span style="cursor:pointer;color:#dc2626">👎 1</span></span></div></div>'],
+['低置信度','<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;width:100%;background:#fff"><span style="font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600;background:#fefce8;color:#d97706;margin-bottom:6px;display:inline-block">⚠️ 68% 置信</span><div style="font-size:12px;color:#6b7280;margin-bottom:6px">该预测基于有限数据（仅 3 个月历史），建议结合 CSM 人工判断。</div><div style="font-size:10px;color:#9ca3af">数据不足时自动降低置信度 → 引导人工介入</div></div>']
+]);
+
+// Command Palette
+body+=s('cmd-palette','⌘ 命令面板','⌘K 触发的全局搜索——现代 B 端产品的标准交互范式。',['命令面板'], [
+['⌘K 命令面板','<div class="cmd-overlay"><input class="cmd-input" placeholder="搜索命令、页面、人员..." value="客户"><div style="margin-top:4px"><div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;padding:4px 10px">Actions</div><div class="cmd-result sel"><span>🔍 搜索客户</span><span class="cmd-kbd">↵</span></div><div class="cmd-result"><span>➕ 新增客户</span></div><div class="cmd-result"><span>📊 客户健康度报表</span></div><div style="font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;padding:4px 10px;margin-top:4px">Pages</div><div class="cmd-result"><span>📋 客户列表</span></div><div class="cmd-result"><span>⚠️ 续约预警</span></div></div></div>']
+]);
+
+// Multi-select
+body+=s('multi-select','☑️ 批量选择','行选择 + 批量操作、Shift 连选——数据密集场景的效率交互。',['批量操作'], [
+['批量选择','<div style="width:100%"><div class="batch-bar"><span style="color:#6366f1;font-weight:600">已选 3 项</span><div style="flex:1"></div><button class="btn btn-p btn-sm">批量分配</button><button class="btn btn-s btn-sm">导出</button><button class="btn btn-d btn-sm">删除</button></div><table class="itbl" style="margin-top:6px"><thead><tr><th style="width:30px"><input type="checkbox" checked style="accent-color:#6366f1"></th><th>名称</th><th>负责人</th></tr></thead><tbody><tr><td><input type="checkbox" checked style="accent-color:#6366f1"></td><td>客户健康度模型</td><td>张</td></tr><tr><td><input type="checkbox" checked style="accent-color:#6366f1"></td><td>看板改版</td><td>李</td></tr><tr><td><input type="checkbox"></td><td>API 优化</td><td>王</td></tr></tbody></table></div>']
+]);
+
+// Drag & Drop
+body+=s('drag-drop','↕️ 拖拽排序','列表拖拽、看板卡片拖拽、文件拖拽上传——空间操作的三种范式。',['列表拖拽','文件拖拽'], [
+['列表拖拽','<div style="width:100%"><div class="drag-item"><span class="drag-handle">⋮⋮</span><span>📋 客户健康度模型</span><span style="margin-left:auto;color:#9ca3af;font-size:11px">P1</span></div><div class="drag-item"><span class="drag-handle">⋮⋮</span><span>📋 看板改版</span><span style="margin-left:auto;color:#9ca3af;font-size:11px">P1</span></div><div class="drag-item"><span class="drag-handle">⋮⋮</span><span>📋 API 性能优化</span><span style="margin-left:auto;color:#9ca3af;font-size:11px">P2</span></div></div>'],
+['文件拖拽上传','<div class="drop-zone"><div style="font-size:24px;margin-bottom:6px">📁</div>拖拽文件到此处上传<br><span style="font-size:10px">或 <span style="color:#6366f1;cursor:pointer;text-decoration:underline">点击选择文件</span></span></div>']
+]);
+
+// ── v2: Accessibility Section ──
+body+=s('a11y','♿ 无障碍','Focus Ring、高对比度、Reduced Motion——专业原型的标配。',['Focus Ring','Reduced Motion'], [
+['Focus Ring','<div style="display:flex;flex-direction:column;gap:8px;width:100%"><input class="input focus-ring-demo focus-ring-1" placeholder="Outline offset (推荐)" style="width:100%"><input class="input focus-ring-demo focus-ring-2" placeholder="Box-shadow glow" style="width:100%"><input class="input focus-ring-demo focus-ring-3" placeholder="Outline inset" style="width:100%"><span style="font-size:10px;color:#9ca3af">点击输入框查看 focus 样式（Tab 切换）</span></div>'],
+['高对比度 + Reduced Motion','<div style="display:flex;flex-direction:column;gap:8px;width:100%"><button class="high-contrast">WCAG AAA 7:1 对比度</button><div style="font-size:10px;color:#9ca3af;margin-top:4px">系统开启 Reduced Motion 时，所有 transition/animation 自动禁用（CSS media query）</div></div>']
+]);
+
+// ── v3: Research-backed additions (July 2026) ──
+
+// Intent-Based Interface
+body+=s('intent','🎯 Intent-Based 界面','Ask anything —— 2025 B 端最大的范式转移。Clockwise Software 14 产品实测：Intent 比 Dashboard 留存 +27%、任务时间 -22%、可发现性 +76%。命令框替代传统导航为默认着陆页。',['Ask Anything','结果展示'], [
+['Ask Anything 命令框','<div style="width:100%;max-width:420px"><div style="padding:12px 16px;border:1px solid #d1d5db;border-radius:10px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px"><span style="font-size:18px">🔍</span><input style="flex:1;border:none;outline:none;font-size:13px;font-family:inherit;background:transparent" placeholder="Ask anything... e.g. Show churned accounts" value="Show me accounts that churned last month"><span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#f3f4f6;color:#6b7280;font-family:JetBrains Mono,monospace">⌘K</span></div><div style="font-size:11px;color:#9ca3af;margin-top:8px;text-align:center">Command bar replaces dashboard as default landing</div></div>'],
+['智能结果','<div style="width:100%;max-width:420px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;background:#fff"><div style="padding:10px 14px;background:#f9fafb;font-size:11px;font-weight:600;color:#6b7280;display:flex;align-items:center;gap:6px"><span>🤖</span> 3 accounts matched</div><div style="padding:12px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:background .1s" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'\'"><div style="font-weight:600;font-size:13px">Acme Corp</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Churned Feb 2026 · $12K MRR lost · CSM: 张明远</div></div><div style="padding:12px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:background .1s" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'\'"><div style="font-weight:600;font-size:13px">Beta Industries</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Churned Mar 2026 · $8.4K MRR lost · CSM: 李思雨</div></div><div style="padding:8px 14px;font-size:10px;color:#9ca3af">Intent→Review→Aggregation 三层架构 · 点击查看详情</div></div>']
+]);
+
+// Ambient Copilot
+body+=s('ambient-copilot','💡 Ambient Copilot','内嵌智能建议——不打断心流的 AI。Clockwise 实测：Ambient 比 Chat Copilot 多 3x 交互量。Chat 打断心流，Ambient 增强心流。',['内嵌建议','可关闭卡片'], [
+['内嵌建议','<div style="width:100%;max-width:400px"><div style="font-size:11px;color:#6b7280;margin-bottom:6px">用户在编辑客户信息时，AI 在上下文浮现建议：</div><div style="padding:12px 14px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;font-size:12px;position:relative"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="font-size:11px;font-weight:600;background:#6366f1;color:#fff;padding:2px 8px;border-radius:6px">💡 Suggestion</span></div><div style="line-height:1.5">Based on recent activity, <b>Acme Corp</b> shows 3 risk signals:<br>· Login frequency ↓ 34%<br>· Support tickets ↑ 2.3x<br>· NPS dropped from 72 → 41</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-p btn-sm">Schedule touch</button><button class="btn btn-s btn-sm">Dismiss</button></div></div></div>'],
+['可关闭建议条','<div style="width:100%;max-width:400px"><div style="padding:8px 14px;border:1px solid #fef3c7;border-radius:8px;background:#fefce8;font-size:12px;display:flex;align-items:center;justify-content:space-between"><span>⚡ <b>3 accounts</b> may need attention this week</span><span style="cursor:pointer;color:#9ca3af;font-size:16px;line-height:1" title="Dismiss">×</span></div><div style="font-size:10px;color:#9ca3af;margin-top:4px">Ambient = in-context + dismissable + non-blocking</div></div>']
+]);
+
+// AI Confidence & Trust
+body+=s('ai-confidence','🔬 AI 置信度与信任','每次 AI 输出都标注置信度。Clockwise 发现：一次错误但无标注 → 6 个月修复信任；有标注 → 用户自行校准。高置信度正常展示，低置信度标签+淡化。',['置信度标注','信任衰减'], [
+['三级置信度','<div style="width:100%;display:flex;flex-direction:column;gap:10px"><div style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;background:#ecfdf5;color:#16a34a">92% confident</span></div>该客户过去 90 天内登录频次下降 34%，建议 CSM 在 7 天内安排触达。</div><div style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;opacity:.7"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;background:#fefce8;color:#d97706">68% confident</span></div>该预测基于有限数据（仅 3 个月历史），建议结合 CSM 人工判断。</div><div style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;opacity:.5"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;background:#fef2f2;color:#dc2626">41% — Low confidence</span></div>数据严重不足，强烈建议人工审核后再做决策。</div></div>'],
+['信任半衰期','<div style="width:100%;font-size:12px"><div style="margin-bottom:8px"><b>Trust Half-Life</b> — 连续正确建议次数达到 12 次后，一次失败才会打破信任。低于 3 次 → 产品级信任崩溃。</div><div style="display:flex;gap:4px;align-items:flex-end"><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="width:28px;height:40px;background:#16a34a;border-radius:3px" title="Correct"></div><div style="font-size:20px;color:#9ca3af;margin:0 2px">...</div><div style="width:28px;height:32px;background:#ef4444;border-radius:3px" title="Wrong — trust breaks!"></div></div><div style="margin-top:4px;font-size:10px;color:#9ca3af">12 ✓ correct → 1 ✗ wrong → trust broken · Healthy ≥12, Broken ≤3</div></div>']
+]);
+
+// Generative Form Defaults
+body+=s('gen-form','📝 生成式表单默认值','AI 预填表单——用户编辑而非从头填写。Clockwise 实测：表单完成时间降 40-60%。80% 准确率是启停阈值：高于 80% → 开启，低于 → 关闭（错误预填比空白更糟）。',['AI 预填表单','准确率阈值'], [
+['预填表单','<div style="width:100%;max-width:380px"><div style="font-size:11px;color:#6b7280;margin-bottom:8px">新建客户工单 —— 系统根据上下文自动预填：</div><div style="display:flex;flex-direction:column;gap:8px"><div class="fld"><label>客户名称</label><input class="input" value="Acme Corp" style="border-color:#16a34a;background:#f0fdf4"><span style="font-size:10px;color:#16a34a">✓ AI 预填 · 来自当前记录</span></div><div class="fld"><label>问题类型</label><input class="input" value="续约流程卡顿" style="border-color:#16a34a;background:#f0fdf4"><span style="font-size:10px;color:#16a34a">✓ AI 预填 · 基于最近工单</span></div><div class="fld"><label>优先级</label><select class="input"><option>P1 - 紧急</option><option selected>P2 - 重要</option><option>P3 - 普通</option></select></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px"><button class="btn btn-s btn-sm">清除预填</button><button class="btn btn-p btn-sm">提交</button></div></div></div>'],
+['准确率阈值','<div style="width:100%;font-size:12px"><div style="margin-bottom:10px"><b>80% 准确率阈值</b> —— 低于此值自动关闭预填功能：</div><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1;height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden"><div style="width:83%;height:100%;background:linear-gradient(90deg,#16a34a,#16a34a 80%,#f59e0b 80%,#16a34a);border-radius:4px"></div></div><span style="font-weight:600;color:#16a34a">83%</span></div><div style="padding:8px 12px;background:#ecfdf5;border-radius:6px;font-size:11px;color:#16a34a"><b>Status: ACTIVE</b> — 预填准确率达标，功能开启中</div><div style="padding:8px 12px;background:#fef2f2;border-radius:6px;font-size:11px;color:#dc2626;margin-top:4px;opacity:.6"><b>Status: PAUSED</b> — 准确率跌至 58%，自动暂停。错误预填比空白更糟糕</div></div>']
+]);
+
+document.write('<div class="toc">'+['modal','drawer','toast','tooltip','dropdown','table','form','loading','empty','badge','steps','toggle','pagination','progress','hover','chat','streaming','prompt','inline-ai','ai-card','cmd-palette','multi-select','drag-drop','a11y','intent','ambient-copilot','ai-confidence','gen-form'].map(function(id){var names={modal:'Modal',drawer:'抽屉',toast:'Toast',tooltip:'Tooltip',dropdown:'下拉菜单',table:'表格',form:'表单',loading:'加载',empty:'空状态',badge:'徽标',steps:'步骤条',toggle:'开关',pagination:'分页',progress:'进度条',hover:'Hover',chat:'Chat UI',streaming:'流式文本',prompt:'Prompt Bar','inline-ai':'内联AI','ai-card':'AI 卡片','cmd-palette':'⌘面板','multi-select':'批量选择','drag-drop':'拖拽',a11y:'无障碍',intent:'Intent界面','ambient-copilot':'Ambient建议','ai-confidence':'AI置信度','gen-form':'生成表单'};return'<a href="#'+id+'">'+names[id]+'</a>'}).join('')+'</div>');
+document.write(body);
+</script>
+</body>
+</html>
