@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Component Starter Kit — Prototype Harness</title>
+<style>
+/* ═════════ 本文件自身的展示样式（非组件 token） ═════ */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;background:#f4f5f7;color:#1a1a2e;font-size:14px;line-height:1.6;padding:48px 40px 100px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.sub{font-size:14px;color:#6b7280;margin-bottom:8px;line-height:1.7}
+.sub2{font-size:12px;color:#9ca3af;margin-bottom:36px}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:40px}
+.toc a{font-size:11px;color:#6b7280;text-decoration:none;padding:5px 14px;border-radius:14px;border:1px solid #d1d5db;transition:all .15s;font-weight:500;white-space:nowrap}
+.toc a:hover{border-color:#6366f1;color:#6366f1;background:#eef2ff}
+.cp{margin-bottom:52px}
+.cp-hd{font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.cp-hd .tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600;background:#eef2ff;color:#6366f1}
+.cp-sub{font-size:12px;color:#9ca3af;margin-bottom:16px}
+.cp-demo{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);margin-bottom:14px}
+.cp-demo-hd{padding:8px 14px;border-bottom:1px solid #f3f4f6;font-size:11px;font-weight:600;color:#6b7280;display:flex;align-items:center;justify-content:space-between}
+.cp-demo-hd .usage{font-size:10px;color:#9ca3af;font-weight:400}
+.cp-demo-bd{padding:16px;min-height:60px}
+.cp-code{margin-top:10px}
+.cp-code summary{font-size:11px;color:#6366f1;cursor:pointer;font-weight:600;margin-bottom:6px}
+.cp-code pre{background:#1e293b;color:#e2e8f0;padding:14px 16px;border-radius:8px;font-size:11px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-family:'JetBrains Mono','Fira Code',monospace}
+</style>
+</head>
+<body>
+
+<h1>Component Starter Kit</h1>
+<div class="sub">15 个 B 端高频组件 — 可直接复制到原型中使用</div>
+<div class="sub2">所有组件使用标准化 CSS 变量名，通过 generate_tokens_css.py 生成 DESIGN.md → :root {}</div>
+
+<div class="toc">
+  <a href="#cp1">1.数据表格</a><a href="#cp2">2.搜索+筛选</a><a href="#cp3">3.按钮组</a>
+  <a href="#cp4">4.右侧抽屉</a><a href="#cp5">5.确认弹窗</a><a href="#cp6">6.分页器</a>
+  <a href="#cp7">7.空状态</a><a href="#cp8">8.骨架屏</a><a href="#cp9">9.Toast通知</a>
+  <a href="#cp10">10.状态Badge</a><a href="#cp11">11.侧边栏</a><a href="#cp12">12.顶部工具栏</a>
+  <a href="#cp13">13.表单字段</a><a href="#cp14">14.标签页</a><a href="#cp15">15.下拉菜单</a>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 1: 数据表格                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp1">
+<div class="cp-hd"><span class="tag">1</span> 数据表格 <span class="usage">覆盖率 100% · 依赖：无</span></div>
+<div class="cp-sub">含全选/排序/行hover/行操作（编辑/删除）。数据结构为对象数组。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览</div>
+<div class="cp-demo-bd" id="demo-table"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;!-- ══ 数据表格 ══ --&gt;
+&lt;style&gt;
+.starter-table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.starter-table th{padding:var(--sp-sm) var(--sp-md);text-align:left;background:var(--c-surface);font-weight:var(--fw-sb);color:var(--c-t2);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--c-bd);cursor:pointer;user-select:none;white-space:nowrap}
+.starter-table th:hover{color:var(--c-t1)}
+.starter-table td{padding:var(--sp-sm) var(--sp-md);border-bottom:1px solid var(--c-bd-l, #f3f4f6);color:var(--c-t1)}
+.starter-table tbody tr{transition:background .15s}
+.starter-table tbody tr:hover{background:var(--c-primary-l, rgba(0,0,0,.02))}
+.starter-table tbody tr.selected{background:var(--c-primary-l, #f5f3ff)}
+.starter-table .row-actions{display:flex;gap:var(--sp-sm)}
+.starter-table .row-actions button{font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--r-sm);border:1px solid var(--c-bd);background:var(--c-surface);color:var(--c-t2);cursor:pointer;transition:all var(--motion-interactive, .15s)}
+.starter-table .row-actions button:hover{border-color:var(--c-primary);color:var(--c-primary)}
+.starter-table .row-actions button.danger{color:var(--c-err);border-color:transparent}
+.starter-table .row-actions button.danger:hover{background:var(--c-err);color:#fff;border-color:var(--c-err)}
+&lt;/style&gt;
+&lt;table class="starter-table" id="myTable"&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th style="width:40px"&gt;&lt;input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"&gt;&lt;/th&gt;
+    &lt;th onclick="sortTable('name')"&gt;名称 ⇅&lt;/th&gt;
+    &lt;th onclick="sortTable('category')"&gt;类目 ⇅&lt;/th&gt;
+    &lt;th onclick="sortTable('price')"&gt;售价 ⇅&lt;/th&gt;
+    &lt;th&gt;状态&lt;/th&gt;
+    &lt;th style="width:100px"&gt;操作&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody id="tableBody"&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;script&gt;
+var tableData = [{id:1,name:'商品A',category:'上衣',price:299,status:'active'},{id:2,name:'商品B',category:'裤装',price:599,status:'draft'}];
+var sortCol=null,sortDir=1,selected=new Set();
+function renderTable(){var tbody=document.getElementById('tableBody');var data=[...tableData];if(sortCol){data.sort(function(a,b){var av=a[sortCol],bv=b[sortCol];return typeof av==='number'? (av-bv)*sortDir : String(av).localeCompare(String(bv))*sortDir});}tbody.innerHTML=data.map(function(r){return'&lt;tr class="'+(selected.has(r.id)?'selected':'')+'"&gt;&lt;td&gt;&lt;input type="checkbox" '+(selected.has(r.id)?'checked':'')+' onchange="toggleRow('+r.id+',this)"&gt;&lt;/td&gt;&lt;td&gt;'+r.name+'&lt;/td&gt;&lt;td&gt;'+r.category+'&lt;/td&gt;&lt;td&gt;¥'+r.price+'&lt;/td&gt;&lt;td&gt;'+statusBadge(r.status)+'&lt;/td&gt;&lt;td&gt;&lt;div class="row-actions"&gt;&lt;button onclick="editRow('+r.id+')"&gt;编辑&lt;/button&gt;&lt;button class="danger" onclick="deleteRow('+r.id+')"&gt;删除&lt;/button&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;';}).join('');document.getElementById('selectAll').checked=selected.size===data.length&&data.length>0;}
+function sortTable(col){if(sortCol===col){sortDir*=-1;}else{sortCol=col;sortDir=1;}renderTable();}
+function toggleSelectAll(cb){var data=[...tableData];if(cb.checked)data.forEach(function(r){selected.add(r.id);});else selected.clear();renderTable();}
+function toggleRow(id,cb){if(cb.checked)selected.add(id);else selected.delete(id);renderTable();}
+function editRow(id){console.log('编辑',id);/* Agent: 替换为实际编辑逻辑 */}
+function deleteRow(id){if(confirm('确定删除该记录？')){tableData=tableData.filter(function(r){return r.id!==id;});selected.delete(id);renderTable();}}
+function statusBadge(s){var map={active:'&lt;span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600"&gt;已上架&lt;/span&gt;',draft:'&lt;span style="background:#f3f4f6;color:#6b7280;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600"&gt;草稿&lt;/span&gt;'};return map[s]||s;}
+renderTable();
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 2: 搜索栏 + 筛选器组合                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp2">
+<div class="cp-hd"><span class="tag">2</span> 搜索栏 + 筛选器 <span class="usage">覆盖率 95% · 依赖：无</span></div>
+<div class="cp-sub">搜索框 + 下拉筛选器 + 操作按钮的工具栏组合。search 事件驱动 render 函数。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览</div>
+<div class="cp-demo-bd" id="demo-toolbar"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;!-- ══ 搜索栏 + 筛选器 ══ --&gt;
+&lt;style&gt;
+.starter-toolbar{display:flex;align-items:center;gap:var(--sp-md);flex-wrap:wrap}
+.starter-search{position:relative;flex:1;min-width:200px;max-width:360px}
+.starter-search input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);outline:none;transition:border .15s;background:var(--c-surface)}
+.starter-search input:focus{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l, rgba(0,0,0,.05))}
+.starter-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--c-t3)}
+.starter-select{padding:8px 32px 8px 12px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);outline:none;background:var(--c-surface);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.starter-select:focus{border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l, rgba(0,0,0,.05))}
+&lt;/style&gt;
+&lt;div class="starter-toolbar"&gt;
+  &lt;div class="starter-search"&gt;
+    &lt;svg viewBox="0 0 256 256" fill="currentColor"&gt;&lt;path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/&gt;&lt;/svg&gt;
+    &lt;input type="text" placeholder="搜索..." oninput="handleSearch(this.value)"&gt;
+  &lt;/div&gt;
+  &lt;select class="starter-select" onchange="handleFilter('category',this.value)"&gt;
+    &lt;option value=""&gt;全部类目&lt;/option&gt;&lt;option value="上衣"&gt;上衣&lt;/option&gt;&lt;option value="裤装"&gt;裤装&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;select class="starter-select" onchange="handleFilter('status',this.value)"&gt;
+    &lt;option value=""&gt;全部状态&lt;/option&gt;&lt;option value="active"&gt;已上架&lt;/option&gt;&lt;option value="draft"&gt;草稿&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;button class="starter-btn starter-btn-primary" onclick="handleAdd()"&gt;+ 新增&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+var filters={category:'',status:'',search:''};
+function handleSearch(v){filters.search=v.toLowerCase();/* Agent: 替换 renderTable() */}
+function handleFilter(key,v){filters[key]=v;/* Agent: 替换 renderTable() */}
+function handleAdd(){/* Agent: 替换为打开表单/抽屉 */}
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 3: 按钮组                                            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp3">
+<div class="cp-hd"><span class="tag">3</span> 按钮组 <span class="usage">覆盖率 100% · 依赖：无</span></div>
+<div class="cp-sub">Primary / Secondary / Ghost / Danger 四种变体，含 disabled 和 loading 态。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览</div>
+<div class="cp-demo-bd" id="demo-buttons"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;style&gt;
+.starter-btn{padding:8px 16px;border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:var(--fw-m);cursor:pointer;border:1px solid transparent;transition:all var(--motion-interactive, .15s);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-family:inherit;min-height:36px}
+.starter-btn-primary{background:var(--c-primary);color:#fff;box-shadow:var(--sh-sm)}
+.starter-btn-primary:hover{filter:brightness(1.1);box-shadow:var(--sh-md);transform:translateY(-1px)}
+.starter-btn-primary:active{filter:brightness(.95);transform:translateY(0)}
+.starter-btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.starter-btn-secondary{background:var(--c-surface);color:var(--c-t2);border-color:var(--c-bd)}
+.starter-btn-secondary:hover{border-color:var(--c-primary);color:var(--c-primary)}
+.starter-btn-ghost{background:transparent;color:var(--c-t2)}
+.starter-btn-ghost:hover{background:var(--c-surface)}
+.starter-btn-danger{background:var(--c-err);color:#fff}
+.starter-btn-danger:hover{filter:brightness(1.1)}
+.starter-btn .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.starter-btn.loading .spinner{display:inline-block}
+.starter-btn.loading{pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+&lt;/style&gt;
+&lt;button class="starter-btn starter-btn-primary"&gt;主操作&lt;/button&gt;
+&lt;button class="starter-btn starter-btn-secondary"&gt;次要操作&lt;/button&gt;
+&lt;button class="starter-btn starter-btn-ghost"&gt;取消&lt;/button&gt;
+&lt;button class="starter-btn starter-btn-danger"&gt;删除&lt;/button&gt;
+&lt;button class="starter-btn starter-btn-primary" disabled&gt;禁用态&lt;/button&gt;
+&lt;button class="starter-btn starter-btn-primary loading" onclick="var b=this;b.classList.add('loading');setTimeout(function(){b.classList.remove('loading')},2000)"&gt;&lt;span class="spinner"&gt;&lt;/span&gt;保存中...&lt;/button&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 4: 右侧抽屉表单                                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp4">
+<div class="cp-hd"><span class="tag">4</span> 右侧抽屉表单 <span class="usage">覆盖率 80% · 依赖：无</span></div>
+<div class="cp-sub">含 dirty-check 拦截、保存 loading 态、ESC 关闭。宽度通过 --layout-drawer-w 控制。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览 <button class="starter-btn starter-btn-primary" onclick="openDemoDrawer()" style="font-size:11px;padding:4px 10px;min-height:28px">打开抽屉</button></div>
+<div class="cp-demo-bd" id="demo-drawer-container" style="position:relative;min-height:60px"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;style&gt;
+.starter-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;display:none;animation:fadeIn var(--motion-appear, .2s) ease}
+.starter-drawer-overlay.open{display:block}
+.starter-drawer{position:fixed;top:0;right:0;bottom:0;width:640px;max-width:100vw;background:var(--c-surface);box-shadow:var(--sh-lg);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform var(--motion-appear, .2s) ease}
+.starter-drawer-overlay.open .starter-drawer{transform:translateX(0)}
+.starter-drawer-header{padding:var(--sp-lg);border-bottom:1px solid var(--c-bd);display:flex;align-items:center;justify-content:space-between}
+.starter-drawer-header h2{font-size:var(--fs-lg);font-weight:var(--fw-sb)}
+.starter-drawer-header button{background:none;border:none;cursor:pointer;color:var(--c-t3);font-size:20px;padding:4px;border-radius:var(--r-sm)}
+.starter-drawer-header button:hover{background:var(--c-bd-l, #f3f4f6);color:var(--c-t1)}
+.starter-drawer-body{flex:1;overflow-y:auto;padding:var(--sp-lg)}
+.starter-drawer-footer{padding:var(--sp-lg);border-top:1px solid var(--c-bd);display:flex;justify-content:flex-end;gap:var(--sp-sm)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+&lt;/style&gt;
+&lt;div class="starter-drawer-overlay" id="myDrawer" onclick="if(event.target===this)closeDrawer()"&gt;
+  &lt;div class="starter-drawer"&gt;
+    &lt;div class="starter-drawer-header"&gt;
+      &lt;h2&gt;编辑信息&lt;/h2&gt;
+      &lt;button onclick="closeDrawer()" aria-label="关闭"&gt;×&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="starter-drawer-body"&gt;
+      &lt;!-- Agent: 放入表单字段（见组件 13）--&gt;
+    &lt;/div&gt;
+    &lt;div class="starter-drawer-footer"&gt;
+      &lt;button class="starter-btn starter-btn-ghost" onclick="closeDrawer()"&gt;取消&lt;/button&gt;
+      &lt;button class="starter-btn starter-btn-primary" id="drawerSave" onclick="saveDrawer()"&gt;保存&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+var drawerDirty=false;
+function openDrawer(){document.getElementById('myDrawer').classList.add('open');drawerDirty=false;}
+function closeDrawer(){if(drawerDirty&&!confirm('有未保存的修改，确定关闭？'))return;document.getElementById('myDrawer').classList.remove('open');}
+function saveDrawer(){var btn=document.getElementById('drawerSave');btn.classList.add('loading');btn.innerHTML='&lt;span class="spinner"&gt;&lt;/span&gt;保存中...';setTimeout(function(){btn.classList.remove('loading');btn.innerHTML='保存';drawerDirty=false;closeDrawer();showToast('保存成功','success');},800);}
+// 表单字段变更时设置 drawerDirty=true
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 5: 确认弹窗                                         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp5">
+<div class="cp-hd"><span class="tag">5</span> 确认弹窗（Modal） <span class="usage">覆盖率 90% · 依赖：无</span></div>
+<div class="cp-sub">居中 Modal，ESC / 点击遮罩关闭。支持自定义标题+内容+确认按钮文案。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览 <button class="starter-btn starter-btn-danger" onclick="showConfirm('确认删除？', '此操作不可撤销。', function(){alert('已删除')})" style="font-size:11px;padding:4px 10px;min-height:28px">触发弹窗</button></div>
+<div class="cp-demo-bd" id="demo-modal-container"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;style&gt;
+.starter-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center;animation:fadeIn var(--motion-appear, .2s) ease}
+.starter-modal-overlay.open{display:flex}
+.starter-modal{background:var(--c-surface);border-radius:var(--r-lg);box-shadow:var(--sh-xl);width:420px;max-width:90vw;padding:var(--sp-xl);animation:slideUp var(--motion-appear, .2s) ease}
+.starter-modal h3{font-size:var(--fs-lg);font-weight:var(--fw-sb);margin-bottom:var(--sp-sm)}
+.starter-modal p{font-size:var(--fs-sm);color:var(--c-t2);margin-bottom:var(--sp-lg);line-height:1.6}
+.starter-modal-actions{display:flex;justify-content:flex-end;gap:var(--sp-sm)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+&lt;/style&gt;
+&lt;div class="starter-modal-overlay" id="confirmModal" onclick="if(event.target===this)hideConfirm()"&gt;
+  &lt;div class="starter-modal"&gt;
+    &lt;h3 id="confirmTitle"&gt;确认操作&lt;/h3&gt;
+    &lt;p id="confirmMsg"&gt;确定要执行此操作吗？&lt;/p&gt;
+    &lt;div class="starter-modal-actions"&gt;
+      &lt;button class="starter-btn starter-btn-ghost" onclick="hideConfirm()"&gt;取消&lt;/button&gt;
+      &lt;button class="starter-btn starter-btn-danger" id="confirmBtn" onclick="execConfirm()"&gt;确认&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+var confirmCallback=null;
+function showConfirm(title,msg,cb){document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmMsg').textContent=msg;confirmCallback=cb;document.getElementById('confirmModal').classList.add('open');}
+function hideConfirm(){document.getElementById('confirmModal').classList.remove('open');confirmCallback=null;}
+function execConfirm(){if(confirmCallback)confirmCallback();hideConfirm();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hideConfirm();});
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 6: 分页器                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cp" id="cp6">
+<div class="cp-hd"><span class="tag">6</span> 分页器 <span class="usage">覆盖率 90% · 依赖：无</span></div>
+<div class="cp-sub">标准分页栏：上一页/页码/下一页 + 总条数显示。</div>
+<div class="cp-demo">
+<div class="cp-demo-hd">实时预览</div>
+<div class="cp-demo-bd" id="demo-pagination"></div>
+</div>
+<details class="cp-code"><summary>查看代码（点击复制）</summary><pre>&lt;style&gt;
+.starter-pagination{display:flex;align-items:center;gap:4px;font-size:var(--fs-sm)}
+.starter-pagination .pg-btn{min-width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--c-bd);background:var(--c-surface);color:var(--c-t2);font-weight:var(--fw-m);transition:all var(--motion-interactive, .15s);font-family:inherit;font-size:var(--fs-sm)}
+.starter-pagination .pg-btn:hover:not(.active):not(:disabled){border-color:var(--c-primary);color:var(--c-primary)}
+.starter-pagination .pg-btn.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}
+.starter-pagination .pg-btn:disabled{opacity:.3;cursor:not-allowed}
+.starter-pagination .pg-info{font-size:var(--fs-xs);color:var(--c-t3);margin-left:var(--sp-sm)}
+&lt;/style&gt;
+&lt;div class="starter-pagination"&gt;
+  &lt;button class="pg-btn" disabled&gt;«&lt;/button&gt;
+  &lt;button class="pg-btn" disabled&gt;‹&lt;/button&gt;
+  &lt;button class="pg-btn active"&gt;1&lt;/button&gt;
+  &lt;button class="pg-btn" onclick="goToPage(2)"&gt;2&lt;/button&gt;
+  &lt;button class="pg-btn" onclick="goToPage(3)"&gt;3&lt;/button&gt;
+  &lt;button class="pg-btn" onclick="goToPage(4)"&gt;4&lt;/button&gt;
+  &lt;button class="pg-btn" onclick="goToPage(2)"&gt;›&lt;/button&gt;
+  &lt;button class="pg-btn" onclick="goToPage(4)"&gt;»&lt;/button&gt;
+  &lt;span class="pg-info"&gt;共 126 条&lt;/span&gt;
+&lt;/div&gt;
+&lt;script&gt;
+var currentPage=1,pageSize=10,totalItems=126;
+function goToPage(n){currentPage=n;/* Agent: 替换为 renderTable() */renderPagination();}
+function renderPagination(){var totalPages=Math.ceil(totalItems/pageSize);var container=document.querySelector('.starter-pagination');var btns=container.querySelectorAll('.pg-btn');[].forEach.call(btns,function(b,i){if(i&lt;2){b.disabled=currentPage===1;}else if(i===btns.length-2){b.disabled=currentPage===totalPages;}else if(i===btns.length-1){b.disabled=currentPage===totalPages;}else{var p=i-1;b.textContent=p;b.classList.toggle('active',p===currentPage);}});container.querySelector('.pg-info').textContent='共 '+totalItems+' 条';}
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 组件 7-15: 空状态/骨架屏/Toast/Badge/侧边栏/工具栏/表单/标签页/下拉菜单 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<!-- 7: 空状态 -->
+<div class="cp" id="cp7">
+<div class="cp-hd"><span class="tag">7</span> 空状态 <span class="usage">覆盖率 80% · 依赖：无</span></div>
+<div class="cp-sub">居中空状态：图标 + 标题 + 描述 + CTA 按钮。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="text-align:center;padding:32px 16px;color:var(--c-t3)">
+  <svg viewBox="0 0 256 256" width="40" height="40" fill="currentColor" style="opacity:.3;margin-bottom:10px"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg>
+  <div style="font-size:14px;font-weight:600;color:var(--c-t2);margin-bottom:4px">暂无数据</div>
+  <div style="font-size:12px;margin-bottom:14px">当前筛选条件下没有找到任何记录</div>
+  <button class="starter-btn starter-btn-primary" style="font-size:12px;padding:6px 14px;min-height:32px">+ 新增第一条</button>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;div style="text-align:center;padding:48px 16px;color:var(--c-t3)"&gt;
+  &lt;svg viewBox="0 0 256 256" width="48" height="48" fill="currentColor" style="opacity:.3;margin-bottom:12px"&gt;&lt;!-- 图标路径--&gt;&lt;/svg&gt;
+  &lt;div style="font-size:var(--fs-lg);font-weight:var(--fw-sb);color:var(--c-t2);margin-bottom:6px"&gt;暂无数据&lt;/div&gt;
+  &lt;div style="font-size:var(--fs-sm);margin-bottom:16px"&gt;当前筛选条件下没有找到任何记录&lt;/div&gt;
+  &lt;button class="starter-btn starter-btn-primary"&gt;+ 新增第一条&lt;/button&gt;
+&lt;/div&gt;</pre></details>
+</div>
+
+<!-- 8: 骨架屏 -->
+<div class="cp" id="cp8">
+<div class="cp-hd"><span class="tag">8</span> 骨架屏 <span class="usage">覆盖率 70% · 依赖：无</span></div>
+<div class="cp-sub">表格骨架屏：3-5 行占位，shimmer 动画。数据加载期间替换真实内容。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd">
+<style>.sk{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:4px;height:12px;margin-bottom:8px}@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}</style>
+<div style="padding:8px 12px"><div class="sk" style="width:100%"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:60%"></div></div>
+<div style="padding:8px 12px"><div class="sk" style="width:100%"></div><div class="sk" style="width:75%"></div><div class="sk" style="width:55%"></div></div>
+<div style="padding:8px 12px"><div class="sk" style="width:100%"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:45%"></div></div>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.skeleton{background:linear-gradient(90deg,var(--c-bd-l, #f3f4f6) 25%,var(--c-bd, #e5e7eb) 50%,var(--c-bd-l, #f3f4f6) 75%);background-size:200% 100%;animation:skeletonShimmer 1.5s infinite;border-radius:var(--r-sm)}
+.skeleton-row{display:flex;gap:var(--sp-md);padding:var(--sp-sm) var(--sp-md)}
+.skeleton-cell{flex:1;height:14px}
+@keyframes skeletonShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+&lt;/style&gt;
+&lt;!-- 表格骨架：--&gt;
+&lt;div id="tableSkeleton"&gt;
+  &lt;div class="skeleton-row"&gt;&lt;div class="skeleton skeleton-cell" style="flex:3"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:2"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:1"&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="skeleton-row"&gt;&lt;div class="skeleton skeleton-cell" style="flex:3"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:2"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:1"&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="skeleton-row"&gt;&lt;div class="skeleton skeleton-cell" style="flex:3"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:2"&gt;&lt;/div&gt;&lt;div class="skeleton skeleton-cell" style="flex:1"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;// 数据加载完成后: document.getElementById('tableSkeleton').style.display='none'; renderTable();&lt;/script&gt;</pre></details>
+</div>
+
+<!-- 9: Toast -->
+<div class="cp" id="cp9">
+<div class="cp-hd"><span class="tag">9</span> Toast 通知 <span class="usage">覆盖率 85% · 依赖：无</span></div>
+<div class="cp-sub">右上角固定定位，3 秒自动消失。支持 success/warning/error/info 四种类型。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览 <button class="starter-btn starter-btn-primary" onclick="showToast('操作成功','success')" style="font-size:11px;padding:4px 10px;min-height:28px;margin-right:4px">成功</button><button class="starter-btn starter-btn-primary" onclick="showToast('请注意检查','warning')" style="font-size:11px;padding:4px 10px;min-height:28px;margin-right:4px;background:#f59e0b">警告</button><button class="starter-btn starter-btn-primary" onclick="showToast('操作失败','error')" style="font-size:11px;padding:4px 10px;min-height:28px;background:#ef4444">错误</button></div><div class="cp-demo-bd" id="demo-toast" style="position:relative;min-height:40px"></div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+#toastContainer{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.starter-toast{padding:12px 20px;border-radius:var(--r-md);color:#fff;font-size:var(--fs-sm);font-weight:var(--fw-m);box-shadow:var(--sh-md);animation:toastIn var(--motion-appear, .2s) ease;max-width:360px;cursor:pointer}
+.starter-toast.success{background:var(--c-success,#10b981)}.starter-toast.warning{background:var(--c-warn,#f59e0b)}.starter-toast.error{background:var(--c-err,#ef4444)}.starter-toast.info{background:var(--c-primary,#6366f1)}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+&lt;/style&gt;
+&lt;div id="toastContainer"&gt;&lt;/div&gt;
+&lt;script&gt;
+function showToast(msg,type){type=type||'info';var c=document.getElementById('toastContainer');if(!c){c=document.createElement('div');c.id='toastContainer';document.body.appendChild(c);}var t=document.createElement('div');t.className='starter-toast '+type;t.textContent=msg;t.onclick=function(){t.remove();};c.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove();},300);},3000);}
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- 10: Badge -->
+<div class="cp" id="cp10">
+<div class="cp-hd"><span class="tag">10</span> 状态 Badge <span class="usage">覆盖率 90% · 依赖：无</span></div>
+<div class="cp-sub">5 种语义色：success/warning/error/info/neutral。直接内联或 class 使用。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="display:flex;gap:8px;flex-wrap:wrap">
+<span style="background:#ecfdf5;color:#059669;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">已上架</span>
+<span style="background:#fefce8;color:#d97706;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">待审核</span>
+<span style="background:#fef2f2;color:#dc2626;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">已驳回</span>
+<span style="background:#dbeafe;color:#2563eb;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">进行中</span>
+<span style="background:#f3f4f6;color:#6b7280;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">草稿</span>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;!-- 内联 Badge（推荐，直接用） --&gt;
+&lt;span style="background:#ecfdf5;color:#059669;padding:2px 10px;border-radius:10px;font-size:var(--fs-xs, 11px);font-weight:var(--fw-sb, 600)"&gt;已上架&lt;/span&gt;
+
+&lt;!-- statusBadge 辅助函数 --&gt;
+function statusBadge(status){
+  var map={
+    active:   '&lt;span style="background:#ecfdf5;color:#059669;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600"&gt;已上架&lt;/span&gt;',
+    warning:  '&lt;span style="background:#fefce8;color:#d97706;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600"&gt;待审核&lt;/span&gt;',
+    error:    '&lt;span style="background:#fef2f2;color:#dc2626;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600"&gt;已驳回&lt;/span&gt;',
+    info:     '&lt;span style="background:#dbeafe;color:#2563eb;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600"&gt;进行中&lt;/span&gt;',
+    draft:    '&lt;span style="background:#f3f4f6;color:#6b7280;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600"&gt;草稿&lt;/span&gt;',
+  };
+  return map[status]||status;
+}</pre></details>
+</div>
+
+<!-- 11: 侧边栏 -->
+<div class="cp" id="cp11">
+<div class="cp-hd"><span class="tag">11</span> 侧边栏导航 <span class="usage">覆盖率 70% · 依赖：无</span></div>
+<div class="cp-sub">暗色侧边栏 + Logo + 菜单项 + active 态。宽度通过 --layout-sidebar-w 控制。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="background:#1e1b4b;padding:0;display:flex;border-radius:8px;overflow:hidden;height:200px">
+<div style="width:200px;background:linear-gradient(180deg,#1e1b4b,#1a1a2e);color:#cbd5e1;padding:12px 0;flex-shrink:0">
+<div style="padding:12px 16px;font-weight:700;font-size:14px;color:#f1f5f9;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:8px">📦 Admin Panel</div>
+<div style="padding:8px 16px;font-size:12px;color:#94a3b8;cursor:pointer;border-left:2px solid transparent;margin-right:8px" onmouseover="this.style.color='#e2e8f0';this.style.background='rgba(124,58,237,.08)'" onmouseout="this.style.color='#94a3b8';this.style.background='transparent'">商品管理</div>
+<div style="padding:8px 16px;font-size:12px;color:#e2e8f0;cursor:pointer;background:rgba(124,58,237,.15);border-left:2px solid #7c3aed;margin-right:8px;font-weight:500">订单管理</div>
+<div style="padding:8px 16px;font-size:12px;color:#94a3b8;cursor:pointer;border-left:2px solid transparent;margin-right:8px" onmouseover="this.style.color='#e2e8f0';this.style.background='rgba(124,58,237,.08)'" onmouseout="this.style.color='#94a3b8';this.style.background='transparent'">用户管理</div>
+<div style="padding:8px 16px;font-size:12px;color:#94a3b8;cursor:pointer;border-left:2px solid transparent;margin-right:8px" onmouseover="this.style.color='#e2e8f0';this.style.background='rgba(124,58,237,.08)'" onmouseout="this.style.color='#94a3b8';this.style.background='transparent'">数据报表</div>
+</div>
+<div style="flex:1;background:#f8fafc;padding:12px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px">主内容区</div>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.starter-sidebar{width:var(--layout-sidebar-w, 220px);background:linear-gradient(180deg,var(--c-primary-d, #1e1b4b) 0%,#1a1a2e 100%);color:#cbd5e1;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.starter-sidebar .sb-logo{padding:var(--sp-lg);font-size:var(--fs-lg);font-weight:var(--fw-b);color:#f1f5f9;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.06)}
+.starter-sidebar .sb-nav{flex:1;padding:var(--sp-md) 0}
+.starter-sidebar .sb-item{display:flex;align-items:center;gap:var(--sp-md);padding:10px var(--sp-lg);font-size:var(--fs-sm);color:#94a3b8;cursor:pointer;transition:all var(--motion-interactive, .15s);border-left:2px solid transparent;margin-right:var(--sp-sm);border-radius:0 var(--r-md) var(--r-md) 0}
+.starter-sidebar .sb-item:hover{color:#e2e8f0;background:rgba(124,58,237,.08)}
+.starter-sidebar .sb-item.active{color:#e2e8f0;background:rgba(124,58,237,.15);border-left-color:var(--c-primary)}
+&lt;/style&gt;
+&lt;!-- body display:flex;min-height:100vh --&gt;
+&lt;nav class="starter-sidebar"&gt;
+  &lt;div class="sb-logo"&gt;Admin Panel&lt;/div&gt;
+  &lt;div class="sb-nav"&gt;
+    &lt;a class="sb-item active" href="#"&gt;商品管理&lt;/a&gt;
+    &lt;a class="sb-item" href="#"&gt;订单管理&lt;/a&gt;
+    &lt;a class="sb-item" href="#"&gt;用户管理&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+&lt;main style="margin-left:var(--layout-sidebar-w, 220px);flex:1;padding:var(--sp-xl)"&gt;
+  &lt;!-- 主内容区 --&gt;
+&lt;/main&gt;</pre></details>
+</div>
+
+<!-- 12: 顶部工具栏 -->
+<div class="cp" id="cp12">
+<div class="cp-hd"><span class="tag">12</span> 顶部工具栏 <span class="usage">覆盖率 80% · 依赖：无</span></div>
+<div class="cp-sub">面包屑 + 页面标题 + 操作区。sticky 顶部。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="padding:0"><div style="border-bottom:1px solid #e5e7eb;padding:12px 16px;display:flex;align-items:center;gap:12px;background:#fff">
+<div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px">商品中心 / 商品列表</div><div style="font-size:16px;font-weight:700">商品管理</div></div>
+<div style="margin-left:auto;display:flex;gap:8px"><button class="starter-btn starter-btn-ghost" style="font-size:11px;padding:4px 10px;min-height:30px">导出</button><button class="starter-btn starter-btn-primary" style="font-size:11px;padding:4px 10px;min-height:30px">+ 新增商品</button></div>
+</div></div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.starter-topbar{background:var(--c-surface);border-bottom:1px solid var(--c-bd);padding:var(--sp-md) var(--sp-xl);display:flex;align-items:center;gap:var(--sp-md);position:sticky;top:0;z-index:50}
+.starter-topbar .tb-title{font-size:var(--fs-xl);font-weight:var(--fw-sb)}
+.starter-topbar .tb-bread{font-size:var(--fs-xs);color:var(--c-t3)}
+.starter-topbar .tb-actions{margin-left:auto;display:flex;gap:var(--sp-sm)}
+&lt;/style&gt;
+&lt;header class="starter-topbar"&gt;
+  &lt;div&gt;
+    &lt;div class="tb-bread"&gt;商品中心 / 商品列表&lt;/div&gt;
+    &lt;div class="tb-title"&gt;商品管理&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="tb-actions"&gt;
+    &lt;button class="starter-btn starter-btn-ghost"&gt;导出&lt;/button&gt;
+    &lt;button class="starter-btn starter-btn-primary"&gt;+ 新增商品&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</pre></details>
+</div>
+
+<!-- 13: 表单字段 -->
+<div class="cp" id="cp13">
+<div class="cp-hd"><span class="tag">13</span> 表单字段组 <span class="usage">覆盖率 80% · 依赖：无</span></div>
+<div class="cp-sub">标准表单字段：label + input/select/textarea + 必填标记 + 错误提示。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="display:flex;flex-direction:column;gap:12px;max-width:360px">
+<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:12px;font-weight:500">* 商品名称</label><input style="padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none" value="羊毛混纺大衣" placeholder="请输入"></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:12px;font-weight:500">类目</label><select style="padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none;background:#fff"><option>上衣</option><option>裤装</option></select></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:12px;font-weight:500">描述</label><textarea style="padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none;min-height:60px;resize:vertical" placeholder="请输入描述..."></textarea></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:12px;font-weight:500">* 价格</label><input style="padding:8px 10px;border:1px solid #dc2626;border-radius:6px;font-size:13px;outline:none" value="0"><span style="font-size:11px;color:#dc2626">请输入有效价格</span></div>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.starter-field{display:flex;flex-direction:column;gap:4px}
+.starter-field label{font-size:var(--fs-xs);font-weight:var(--fw-m);color:var(--c-t2)}
+.starter-field label .req{color:var(--c-err);margin-left:2px}
+.starter-field input,.starter-field select,.starter-field textarea{padding:8px 10px;border:1px solid var(--c-bd);border-radius:var(--r-md);font-size:var(--fs-sm);font-family:inherit;outline:none;transition:border-color var(--motion-interactive, .15s),box-shadow var(--motion-interactive, .15s);background:var(--c-surface)}
+.starter-field input:focus,.starter-field select:focus,.starter-field textarea:focus{border-color:var(--c-bd-f, var(--c-primary));box-shadow:0 0 0 3px var(--c-primary-l, rgba(0,0,0,.05))}
+.starter-field.error input,.starter-field.error select,.starter-field.error textarea{border-color:var(--c-err)}
+.starter-field .field-error{font-size:var(--fs-xs);color:var(--c-err);display:none}
+.starter-field.error .field-error{display:block}
+&lt;/style&gt;
+&lt;div class="starter-field"&gt;
+  &lt;label&gt;&lt;span class="req"&gt;*&lt;/span&gt; 商品名称&lt;/label&gt;
+  &lt;input type="text" placeholder="请输入商品名称"&gt;
+&lt;/div&gt;
+&lt;div class="starter-field"&gt;
+  &lt;label&gt;类目&lt;/label&gt;
+  &lt;select&gt;&lt;option&gt;请选择&lt;/option&gt;&lt;option&gt;上衣&lt;/option&gt;&lt;/select&gt;
+&lt;/div&gt;
+&lt;div class="starter-field error"&gt;
+  &lt;label&gt;&lt;span class="req"&gt;*&lt;/span&gt; 价格&lt;/label&gt;
+  &lt;input type="number" value="0"&gt;
+  &lt;span class="field-error"&gt;请输入有效价格&lt;/span&gt;
+&lt;/div&gt;</pre></details>
+</div>
+
+<!-- 14: 标签页 -->
+<div class="cp" id="cp14">
+<div class="cp-hd"><span class="tag">14</span> 标签页（Tab） <span class="usage">覆盖率 60% · 依赖：无</span></div>
+<div class="cp-sub">水平 Tab 切换，active 态底部指示线。用于详情页多视图切换。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd">
+<style>.demo-tabs{display:flex;gap:0;border-bottom:1px solid #e5e7eb;margin-bottom:12px}.demo-tab{padding:8px 16px;font-size:12px;font-weight:500;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}.demo-tab:hover{color:#374151}.demo-tab.active{color:#6366f1;border-bottom-color:#6366f1}</style>
+<div class="demo-tabs"><div class="demo-tab active">基本信息</div><div class="demo-tab" onclick="this.parentElement.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">SKU管理</div><div class="demo-tab" onclick="this.parentElement.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">操作日志</div></div>
+<div style="font-size:12px;color:#6b7280">基本信息内容区</div>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.starter-tabs{display:flex;gap:0;border-bottom:1px solid var(--c-bd)}
+.starter-tab{padding:var(--sp-sm) var(--sp-lg);font-size:var(--fs-sm);font-weight:var(--fw-m);color:var(--c-t2);cursor:pointer;border-bottom:2px solid transparent;transition:all var(--motion-interactive, .15s)}
+.starter-tab:hover{color:var(--c-t1)}
+.starter-tab.active{color:var(--c-primary);border-bottom-color:var(--c-primary)}
+.starter-tab-panel{display:none;padding:var(--sp-md) 0}
+.starter-tab-panel.active{display:block}
+&lt;/style&gt;
+&lt;div class="starter-tabs"&gt;
+  &lt;div class="starter-tab active" onclick="switchTab(0)"&gt;基本信息&lt;/div&gt;
+  &lt;div class="starter-tab" onclick="switchTab(1)"&gt;SKU管理&lt;/div&gt;
+  &lt;div class="starter-tab" onclick="switchTab(2)"&gt;操作日志&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="starter-tab-panel active"&gt;基本信息内容&lt;/div&gt;
+&lt;div class="starter-tab-panel"&gt;SKU管理内容&lt;/div&gt;
+&lt;div class="starter-tab-panel"&gt;操作日志内容&lt;/div&gt;
+&lt;script&gt;
+function switchTab(idx){
+  document.querySelectorAll('.starter-tab').forEach(function(t,i){t.classList.toggle('active',i===idx);});
+  document.querySelectorAll('.starter-tab-panel').forEach(function(p,i){p.classList.toggle('active',i===idx);});
+}
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- 15: 下拉菜单 -->
+<div class="cp" id="cp15">
+<div class="cp-hd"><span class="tag">15</span> 下拉菜单 <span class="usage">覆盖率 50% · 依赖：无</span></div>
+<div class="cp-sub">点击触发下拉，点击外部关闭。用于行操作菜单/用户菜单。</div>
+<div class="cp-demo"><div class="cp-demo-hd">实时预览</div><div class="cp-demo-bd" style="position:relative;min-height:80px">
+<style>.demo-dd{position:relative;display:inline-block}.demo-dd-menu{position:absolute;top:100%;right:0;margin-top:4px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.08);min-width:140px;z-index:50;padding:4px 0;display:none}.demo-dd-menu.open{display:block}.demo-dd-item{padding:8px 14px;font-size:12px;cursor:pointer;transition:background .1s}.demo-dd-item:hover{background:#f3f4f6}.demo-dd-item.danger{color:#dc2626}</style>
+<div class="demo-dd"><button style="padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;font-size:12px" onclick="var m=this.nextElementSibling;m.classList.toggle('open')">操作 ▾</button><div class="demo-dd-menu"><div class="demo-dd-item">编辑</div><div class="demo-dd-item">复制</div><div class="demo-dd-item danger">删除</div></div></div>
+</div></div>
+<details class="cp-code"><summary>查看代码</summary><pre>&lt;style&gt;
+.starter-dropdown{position:relative;display:inline-block}
+.starter-dropdown-menu{position:absolute;top:100%;right:0;margin-top:4px;background:var(--c-surface);border:1px solid var(--c-bd);border-radius:var(--r-md);box-shadow:var(--sh-lg);min-width:140px;z-index:50;padding:4px 0;display:none}
+.starter-dropdown-menu.open{display:block}
+.starter-dropdown-item{padding:8px 14px;font-size:var(--fs-sm);cursor:pointer;transition:background var(--motion-interactive, .1s);white-space:nowrap}
+.starter-dropdown-item:hover{background:var(--c-bd-l, #f3f4f6)}
+.starter-dropdown-item.danger{color:var(--c-err)}
+&lt;/style&gt;
+&lt;div class="starter-dropdown"&gt;
+  &lt;button class="starter-btn starter-btn-ghost" onclick="var m=this.nextElementSibling;m.classList.toggle('open');event.stopPropagation()"&gt;操作 ▾&lt;/button&gt;
+  &lt;div class="starter-dropdown-menu"&gt;
+    &lt;div class="starter-dropdown-item"&gt;编辑&lt;/div&gt;
+    &lt;div class="starter-dropdown-item"&gt;复制&lt;/div&gt;
+    &lt;div class="starter-dropdown-item danger"&gt;删除&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+// 点击外部关闭所有下拉
+document.addEventListener('click',function(){document.querySelectorAll('.starter-dropdown-menu.open').forEach(function(m){m.classList.remove('open');});});
+&lt;/script&gt;</pre></details>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Demo 渲染脚本                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<script>
+// 演示：数据表格
+(function(){
+  var data=[{id:1,name:'羊毛混纺大衣',category:'外套',price:2599,status:'active'},{id:2,name:'轻薄羽绒服',category:'外套',price:899,status:'active'},{id:3,name:'高腰直筒牛仔裤',category:'裤装',price:599,status:'draft'}];
+  var sel=new Set();
+  function badge(s){var m={active:'<span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">已上架</span>',draft:'<span style="background:#f3f4f6;color:#6b7280;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">草稿</span>'};return m[s]||s;}
+  function render(){var h='<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="border-bottom:1px solid #e5e7eb"><th style="padding:6px 10px;text-align:left;font-size:10px;color:#6b7280;text-transform:uppercase">名称</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:#6b7280;text-transform:uppercase">类目</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:#6b7280;text-transform:uppercase">售价</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:#6b7280;text-transform:uppercase">状态</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:#6b7280;text-transform:uppercase">操作</th></tr></thead><tbody>';data.forEach(function(r){h+='<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 10px">'+r.name+'</td><td style="padding:6px 10px">'+r.category+'</td><td style="padding:6px 10px">¥'+r.price+'</td><td style="padding:6px 10px">'+badge(r.status)+'</td><td style="padding:6px 10px"><button style="font-size:10px;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;margin-right:4px">编辑</button><button style="font-size:10px;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#dc2626;cursor:pointer">删除</button></td></tr>';});h+='</tbody></table>';document.getElementById('demo-table').innerHTML=h;}
+  render();
+})();
+
+// 演示：工具栏
+(function(){document.getElementById('demo-toolbar').innerHTML='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="position:relative;flex:1;min-width:160px;max-width:280px"><svg viewBox="0 0 256 256" width="14" height="14" fill="#9ca3af" style="position:absolute;left:10px;top:50%;transform:translateY(-50%)"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input type="text" placeholder="搜索商品..." style="width:100%;padding:6px 10px 6px 30px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;outline:none"></div><select style="padding:6px 26px 6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;outline:none;background:#fff;cursor:pointer;appearance:none;background-image:url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%222%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E\');background-repeat:no-repeat;background-position:right 8px center"><option>全部类目</option><option>上衣</option><option>裤装</option></select><select style="padding:6px 26px 6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;outline:none;background:#fff;cursor:pointer;appearance:none;background-image:url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239ca3af%22 stroke-width=%222%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E\');background-repeat:no-repeat;background-position:right 8px center"><option>全部状态</option><option>已上架</option><option>草稿</option></select><button style="padding:6px 14px;background:#6366f1;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer">+ 新增</button></div>';})();
+
+// 演示：按钮
+(function(){document.getElementById('demo-buttons').innerHTML='<button style="padding:7px 14px;background:#6366f1;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;margin-right:6px">主操作</button><button style="padding:7px 14px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;margin-right:6px">次要操作</button><button style="padding:7px 14px;background:transparent;color:#6b7280;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;margin-right:6px">取消</button><button style="padding:7px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;margin-right:6px">删除</button><button style="padding:7px 14px;background:#6366f1;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;opacity:.5;cursor:not-allowed" disabled>禁用态</button>';})();
+
+// 演示：分页器
+(function(){document.getElementById('demo-pagination').innerHTML='<div style="display:flex;align-items:center;gap:3px;font-size:12px"><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer;opacity:.3" disabled>«</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer;opacity:.3" disabled>‹</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #6366f1;background:#6366f1;color:#fff;cursor:pointer;font-weight:600">1</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer">2</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer">3</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer">›</button><button style="min-width:28px;height:28px;border-radius:4px;border:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer">»</button><span style="font-size:10px;color:#9ca3af;margin-left:8px">共 126 条</span></div>';})();
+
+// Toast 函数
+function showToast(msg,type){type=type||'info';var c=document.getElementById('demo-toast');var colors={success:'#10b981',warning:'#f59e0b',error:'#ef4444',info:'#6366f1'};c.innerHTML='<div style="padding:8px 16px;background:'+colors[type]+';color:#fff;border-radius:6px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)">'+msg+'</div>';setTimeout(function(){c.innerHTML=''},2500);}
+
+// Modal 函数
+function showConfirm(title,msg,cb){if(confirm(title+'\n\n'+msg))cb();}
+
+// 抽屉演示
+function openDemoDrawer(){document.getElementById('demo-drawer-container').innerHTML='<div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:12px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:600">编辑信息（模拟抽屉）</span><div style="display:flex;gap:6px"><button onclick="this.closest(\'#demo-drawer-container\').innerHTML=\'<div style=text-align:center;color:#9ca3af;font-size:12px;padding:20px>抽屉已关闭</div>\'" style="font-size:11px;padding:4px 10px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer">取消</button><button onclick="this.closest(\'#demo-drawer-container\').innerHTML=\'<div style=text-align:center;color:#10b981;font-size:12px;padding:20px>✓ 保存成功</div>\'" style="font-size:11px;padding:4px 10px;background:#6366f1;color:#fff;border:none;border-radius:4px;cursor:pointer">保存</button></div></div>';}
+</script>
+
+</body>
+</html>

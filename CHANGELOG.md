@@ -1,6 +1,27 @@
 # Changelog
 
-## [2.1.0] — 2026-07-23
+## [2.4.0] — 2026-07-31
+
+### Added
+- P0 — `scripts/generate_tokens_css.py`：DESIGN.md → design-tokens.css 自动生成器（零依赖，纯 Python stdlib）
+- P0 — `references/quality-check.js`：13 项自动化品质审计脚本（浏览器 console 运行，输出结构化 JSON）
+- P1 — `references/component-starter-kit.html`：15 个可复用 B 端组件代码片段（表格/搜索/按钮组/抽屉/弹窗/分页/空状态/骨架屏/Toast/Badge/侧边栏/顶部栏/表单/标签页/下拉菜单）
+- P2 — `references/data-layer.js`：标准化 localStorage ORM（defineModel/seed/query/create/update/remove/removeBatch，内存降级）
+- P2 — `references/theme-switcher.js`：运行时主题热切换（Ctrl+Shift+T 开发模式，?theme=1 URL 参数）
+- P3 — `templates/component-spec.md`：工程交接组件规格文档模板（设计 token 速查 + 组件状态/数据契约/交互/无障碍）
+- CSS 变量命名标准化规范（`--c-primary` / `--sp-md` / `--r-sm` / `--sh-lg` / `--motion-interactive` 等）
+- `references/design-tokens.css`：标准 CSS token 参考文件（由 generate_tokens_css.py 从模板生成）
+
+### Changed
+- `references/interview-script.md`：从「主观描述」升级为「数据 + 决策理由」五段量化话术模板
+- SKILL.md Phase 4：新增 generate_tokens_css.py + component-starter-kit.html 引用
+- SKILL.md Phase 5：新增 data-layer.js 数据层引用
+- SKILL.md Phase 6：新增 quality-check.js 自动化审计
+- SKILL.md Phase 8：新增 component-spec.md 生成 + 面试话术量化指标注入
+- SKILL.md 设计资产表：新增 6 项新资产
+- SKILL.md 版本号：2.1.0 → 2.4.0
+
+## [2.3.0] — 2026-07-28
 
 ### Added
 - 品质标准从 5 条扩至 5 维度 19 条规则（A.设计一致性 / B.操作边界兜底 / C.输入约束 / D.反馈闭环 / E.组件状态完整）

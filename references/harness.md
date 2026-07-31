@@ -114,7 +114,7 @@ Phase 8  Delivery
 ### 文件创建时机
 
 | 文件 | 创建 Phase | 谁创建 |
-|---|---|---|
+|---|---|---|---|
 | `source/screenshot.png` | Phase 1 存量 | 用户提供 / Agent 保存 |
 | `source/original.html` | Phase 1 存量 | 用户提供 |
 | `source/tokens.md` | Phase 1 存量 | 主 Agent（内联自查） |
@@ -122,11 +122,15 @@ Phase 8  Delivery
 | `plan/brief.md` | Phase 1 从0到1 | 主 Agent |
 | `plan/information-architecture.excalidraw` | Phase 2 从0到1 | 主 Agent（借助 excalidraw skill） |
 | `plan/gap-analysis.md` | Phase 2 存量 | 主 Agent |
-| `plan/DESIGN.md` | Phase 3 | 主 Agent（借助 design-md skill） |
+| `plan/DESIGN.md` | Phase 3 | 主 Agent |
+| `output/design-tokens.css` | Phase 4 | `scripts/generate_tokens_css.py` |
 | `output/` 脚手架 | Phase 4 | 主 Agent（首屏生成后） |
 | `review/first-spread-review.md` | Phase 4 | First Spread Reviewer SubAgent |
-| `review/final-review.md` | Phase 6 | 三视角 Reviewer SubAgent |
+| `review/final-review.md` | Phase 6 | 主 Agent（含量化审计结果） |
 | `review/repair-log.md` | Phase 7 | 主 Agent（仅有修复时） |
+| `output/component-spec.md` | Phase 8 | 主 Agent（按模板填充） |
+| `output/edit-guide.md` | Phase 8 | 主 Agent |
+| `output/interview-notes.md` | Phase 8 | 主 Agent（量化指标注入） |
 
 ---
 
@@ -334,12 +338,12 @@ Agent 不需要在 Phase 0 就读完所有参考文件。按阶段渐进加载�
 | **Phase 1 素材采集（存量）** | `scripts/extract-tokens.py` | — |
 | **Phase 1 需求梳理（从0到1）** | `templates/brief.md` | — |
 | **Phase 2 信息架构（从0到1）** | `references/excalidraw-guide.md` | — |
-| **Phase 3 设计定调** | `references/design-philosophies.md` · `references/design-md-guide.md` · `references/style-gallery.html` | `templates/DESIGN.md` |
-| **Phase 4 First Spread** | `references/icon-reference.md` · `references/interaction-patterns.html` · SubAgent prompt（本文第五节） | `templates/review.md` |
-| **Phase 5 Full Build** | `references/icon-reference.md` · `references/interaction-patterns.html` · `plan/DESIGN.md` · 品质自检脚本 | `templates/react-scaffold/`（B 模式）· `plan/page-map.md`（多页时） |
-| **Phase 6 Final Review** | `plan/DESIGN.md` · 品质自检脚本 · `templates/review.md` | — |
+| **Phase 3 设计定调** | `references/design-philosophies.md` · `references/design-md-guide.md` · `references/style-gallery.html` | `templates/DESIGN.md` · `scripts/generate_tokens_css.py`（了解可用性） |
+| **Phase 4 First Spread** | `references/icon-reference.md` · `references/interaction-patterns.html` · `references/component-starter-kit.html` · SubAgent prompt（本文第五-六节） | `templates/review.md` · `references/design-tokens.css` · `scripts/generate_tokens_css.py`（生成 :root 变量块） |
+| **Phase 5 Full Build** | `references/icon-reference.md` · `references/interaction-patterns.html` · `references/component-starter-kit.html` · `references/data-layer.js` · `plan/DESIGN.md` · 品质自检脚本 | `templates/react-scaffold/`（B 模式）· `plan/page-map.md`（多页时） |
+| **Phase 6 Final Review** | `plan/DESIGN.md` · 品质自检脚本 · `templates/review.md` · `references/quality-check.js` | — |
 | **Phase 7 Repair** | `review/final-review.md` | — |
-| **Phase 8 Delivery** | `references/interview-script.md` | `output/edit-guide.md` · `output/interview-notes.md` |
+| **Phase 8 Delivery** | `references/interview-script.md` · `templates/component-spec.md` | `output/edit-guide.md` · `output/interview-notes.md` · `output/component-spec.md` |
 
 ---
 

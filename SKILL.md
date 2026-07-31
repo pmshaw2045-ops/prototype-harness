@@ -7,7 +7,7 @@ description: |
   不支持：后台管理系统表单生成、通用 Web App、游戏界面。
   Agent-agnostic：支持 Claude Code / Codex / Cursor / Hermes / Gemini CLI 等。
   完全自给自足——不依赖任何外部 Skill 安装。纯文本模型可用，无需多模态。
-version: 2.1.0
+version: 2.4.0
 ---
 
 # Prototype Harness
@@ -15,6 +15,7 @@ version: 2.1.0
 > 在你的 Agent 里描述你的产品需求，拿回一份能交付的高质量 B 端原型。
 >
 > 不是「AI 做的还行」那种水平——是每个设计决策都有理由、每个 token 都可追溯。
+> v2.4.0：新增品质自动审计 + 可复用组件库 + 标准化数据层 + 工程交接规格 + 面试话术量化。
 
 ---
 
@@ -48,21 +49,28 @@ version: 2.1.0
 
 | 资产 | 内容 | 使用阶段 |
 |------|------|----------|
-| `references/style-gallery.html` | B 端风格预览 + Surface 对照表 + 暗色模式 | Phase 3 / Checkpoint 1 |
-| `references/layout-gallery.html` | 布局方向预览 + 场景对照表 | Phase 3 / Checkpoint 1 |
-| `references/interaction-patterns.html` | 交互组件参考（含 AI-native + ⌘K + 无障碍） | Phase 4 / Phase 5 |
-| `references/icon-reference.md` | 42 个 B 端常用内联 SVG 图标（导航/操作/状态/数据/布局） | Phase 4 / Phase 5 |
+| `references/style-gallery.html` | 15 种 B 端风格 + Surface 对照表 + 暗色预览 | Phase 3 / Checkpoint 1 |
+| `references/layout-gallery.html` | 7 种布局方向 + 场景对照表 | Phase 3 / Checkpoint 1 |
+| `references/kitchen-sink.html` | 风格/布局/场景全量组合预览（GitHub hero 展示页） | Phase 0 / 对外展示 |
+| `references/interaction-patterns.html` | 27 类交互组件（含 AI-native + ⌘K + 无障碍） | Phase 4 / Phase 5 |
+| `references/component-starter-kit.html` | 15 个可复用 B 端组件代码片段（可直接复制） | Phase 4 / Phase 5 |
+| `references/icon-reference.md` | 42 B 端 SVG 图标库（Phosphor Icons 风格，fill 实心） | Phase 4 / Phase 5 |
+| `references/design-tokens.css` | 标准化 CSS token 变量（由 generate_tokens_css.py 生成） | Phase 4 / Phase 5 |
+| `references/quality-check.js` | 自动化品质审计脚本（13 项检查，浏览器 console 运行） | Phase 6 |
+| `references/data-layer.js` | 标准化 localStorage ORM（CRUD + 分页 + 种子数据） | Phase 5 |
+| `references/theme-switcher.js` | 运行时主题热切换（开发模式，Ctrl+Shift+T） | Phase 4 可选 |
 | `references/design-philosophies.md` | 风格决策树 + 按 Surface 类型推荐 | Phase 3 |
 | `templates/DESIGN.md` | Google Labs DESIGN.md 模板 | Phase 3 |
 | `templates/brief.md` | 需求 Brief 模板 | Phase 1（从 0 到 1） |
 | `templates/review.md` | 质检报告模板 | Phase 4 / Phase 6 |
-| `templates/react-scaffold/` | Vite + React + Tailwind 工程脚手架 | Phase 4（B 模式） |
-| `references/harness.md` | 编排协议 + SubAgent prompt + 文件落盘约定 | 全流程 |
-| `references/interview-script.md` | 面试话术模板 | Phase 8 |
+| `templates/component-spec.md` | 工程交接组件规格文档模板 | Phase 8 |
+| `references/harness.md` | 编排协议 + SubAgent prompt 模板 + 文件落盘约定 | 全流程 |
+| `references/interview-script.md` | 面试话术模板（含量化指标注入） | Phase 8 |
 | `scripts/extract-tokens.py` | HTML CSS token 提取脚本 | Phase 1（存量） |
-
----
-
+| `scripts/generate_tokens_css.py` | DESIGN.md → design-tokens.css 生成器 | Phase 4 |
+| `references/gallery-generation-pattern.md` | Gallery HTML 文件生成反模式 | 修改画廊文件前必读 |
+| `references/b2b-design-trends-2025-2026.md` | 2025-2026 B 端设计趋势调研笔记 | Phase 3 设计定调参考 |
+| `references/spu-sku-drawer-pattern.md` | SPU+SKU 右侧抽屉表单模式（服装类目示例） | Phase 4 参考 |
 ## 工作流
 
 严格按 Phase 顺序推进。每个 Phase 完成后确认产物落盘，Checkpoint 必须等用户逐项答复后才继续。
@@ -387,10 +395,12 @@ brief.md 已写好。其中有 N 处是我基于行业惯例推断的：
 
 **模式 A（单文件 HTML）：**
 
-1. 基于 DESIGN.md + Checkpoint 1 决策 + `interaction-patterns.html`，直接生成首屏 HTML
-2. 图标使用 `references/icon-reference.md` 中的内联 SVG（`stroke="currentColor"`，fill="none"，尺寸 20px），禁止使用 emoji 或占位符代替图标
-3. **间距规则**：严格遵循 DESIGN.md spacing 体系——同层级元素用 sm/md（8-16px），跨层级用 lg/xl（24-32px）。禁止出现 token 体系外的任意像素值
-4. **动效规则**：所有按钮/卡片/输入框 hover 状态统一使用 `transition: all var(--motion-interactive)`，弹窗/抽屉出现使用 `var(--motion-appear)`。禁止 linear 无过渡跳变
+0. **生成 CSS token**：执行 `python scripts/generate_tokens_css.py plan/DESIGN.md`，将输出的 `:root {}` 块嵌入 HTML `<style>` 标签最顶部。这确保 CSS 变量命名标准化。
+1. 打开 `references/component-starter-kit.html`，按需选取组件（表格/搜索栏/按钮/抽屉/弹窗等），直接 clone `<template>` 内容到原型中，替换数据占位符。不需要的组件不加载。
+2. 基于 DESIGN.md + Checkpoint 1 决策，组装选好的组件，生成首屏 HTML
+3. 图标使用 `references/icon-reference.md` 中的内联 SVG（`fill="currentColor"`），禁止使用 emoji 或占位符代替图标
+4. **间距规则**：严格遵循 DESIGN.md spacing 体系——同层级元素用 sm/md（8-16px），跨层级用 lg/xl（24-32px）
+5. **动效规则**：所有按钮/卡片/输入框 hover 状态统一使用 `transition: all var(--motion-interactive)`，弹窗/抽屉出现使用 `var(--motion-appear)`
 5. 生成 2-3 个首屏变体（每个变体使用 Checkpoint 1 选定的不同锚点方向）
 6. 每个变体包含：导航 + 核心内容区 + 1-2 个代表性交互组件
 7. 参考 `interaction-patterns.html` 确保组件交互状态完整
@@ -509,8 +519,9 @@ Agent 跑完审计脚本后，根据 `pass_rate` 决定：
 
 **逐页生成**：
 
-5. 按语义分组（导航→列表→详情→表单→设置），逐页生成
-6. 每个页面遵循：
+5. **数据层**：使用 `references/data-layer.js` 管理原型数据——`defineModel()` 定义数据模型，`seed()` 写入种子数据（12-20 条真实感中文数据），`query()`/`create()`/`update()`/`remove()` 处理 CRUD。禁止每次手写 localStorage 逻辑。
+6. 按语义分组（导航→列表→详情→表单→设置），逐页生成。组件复用 `references/component-starter-kit.html` 中的模板。
+7. 每个页面遵循：
    - 图标从 `references/icon-reference.md` 复制 SVG
    - 交互模式从 `references/interaction-patterns.html` 提取
    - 设计 token 严格遵循 `plan/DESIGN.md`
@@ -562,9 +573,13 @@ Agent 自己完成三视角审查，将发现的问题写入 `review/final-revie
    - **severity**：`🔴 blocker`（功能不可用）/ `🟡 major`（体验问题）/ `🔵 minor`（可后续）
    - **位置**：页面/组件
 
-**5. verdict**：`pass` / `conditional-pass (修复 N 项后通过)` / `fail`
+**5. 自动化品质审计**：在浏览器 console 注入 `references/quality-check.js`，执行 `runQualityCheck()`。将输出的 JSON（包含 verdict / summary / checks / metrics）中：
+   - `metrics` 字段写入 `review/final-review.md` 的「量化指标」段
+   - `checks` 中 status 为 `warn` 或 `fail` 的项标注为修复项
 
-**产出**：`review/final-review.md`
+**verdict**：`pass` / `conditional-pass` / `fail`
+
+**产出**：`review/final-review.md`（含量化审计结果）
 
 ---
 
@@ -594,23 +609,26 @@ Agent 自己完成三视角审查，将发现的问题写入 `review/final-revie
 
 ### Phase 8 — Delivery（交付）
 
-**目标**：交付原型 + 编辑说明 + 面试话术。
+**目标**：交付原型 + 编辑说明 + 面试话术 + 工程交接规格。
 
 1. 确认 `output/` 下原型完整可用（所有页面可访问、所有交互正常）
 2. 生成 `output/edit-guide.md`：编辑说明——改了哪些文件、如何改设计 token、如何加新页面
-3. 生成 `output/interview-notes.md`——5 段面试话术，从 Phase 0→7 的**实际决策记录中提取素材**：
+3. **生成 `output/component-spec.md`**（工程交接规格文档）：
+   - 从 `review/final-review.md` 提取 quality-check.js 审计结果和组件清单
+   - 从 data-layer.js `defineModel()` 调用提取数据模型和字段定义
+   - 从 `design-tokens.css` 提取设计 token 速查表
+   - 按 `templates/component-spec.md` 模板填充——每个组件标注位置/状态/数据契约/交互行为/无障碍要求
+4. 生成 `output/interview-notes.md`——5 段面试话术，从 Phase 0→7 的实际决策记录中提取素材，**量化指标从 quality-check.js 输出注入**（见 `references/interview-script.md` 模板）：
 
-| # | 话题 | 素材来源 |
-|---|------|---------|
-| 1 | 解决了什么问题 | Phase 1 brief.md 的"核心功能" |
-| 2 | 为什么选这个风格和布局 | Checkpoint 1 的 Surface/风格/布局决策 |
-| 3 | 最关键的交互在哪里 | Phase 4/5 的设计细节，引用具体组件 |
-| 4 | 如果重来会改什么 | Phase 6 review 的改进建议 |
-| 5 | 技术选型依据 | Phase 0 的 A/B 模式决策 + Checkpoint 2 确认 |
+| # | 话题 | 素材来源 | 量化数据 |
+|---|------|---------|----------|
+| 1 | 解决了什么问题 | Phase 1 brief.md 的核心功能 | 品质审计 verdict + 检查项总数 |
+| 2 | 为什么选这个风格和布局 | Checkpoint 1 决策 + DESIGN.md | CSS token 合规率 + 覆盖域数 |
+| 3 | 最关键的交互在哪里 | Phase 4/5 设计细节 | 交互 handler 覆盖率 + 状态覆盖数 |
+| 4 | 品质怎么保证的 | Phase 6 quality-check.js 输出 | 全量 metrics（合规率/ARIA/emoji/对比度） |
+| 5 | 如果多2周会做什么 | Phase 6 warn/fail 项 | warn/fail 项作为改进优先级依据 |
 
-**读了什么**：`references/interview-script.md`
-
-**产出**：`output/edit-guide.md` + `output/interview-notes.md` + 最终原型
+**读了什么**：`references/interview-script.md` · `templates/component-spec.md`
 
 ---
 
