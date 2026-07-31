@@ -51,10 +51,12 @@
 
 - **反 AI Slop**：每个颜色、间距、布局选择都有 DESIGN.md 中的 token 支撑，不是「觉得好看」
 - **你的决策你做主**：3 个硬停检查点，AI 推荐但不替选
-- **面试级话术**：原型自动附带设计决策说明——面试官想看的是你做决策的逻辑
+- **面试级话术**：原型自动附带设计决策说明——面试官想看的是你做决策的逻辑。v2.4.0 话术含量化数据（CSS token 合规率/ARIA 覆盖率/组件状态数）
+- **品质可验证**：13 项自动化品质审计脚本（quality-check.js），浏览器 console 一键运行。不是「我觉得好」，是数据说话
+- **工程可交接**：交付物不只是原型——还包括组件规格文档（component-spec.md，含 states/props/数据契约）+ 标准化 CSS token 文件（design-tokens.css）+ 可复用组件库（component-starter-kit.html）。PM 验证完原型 → 开发团队直接拿到完整的设计契约
 - **跨 Agent 通用**：Claude Code / Codex / Cursor / Hermes / Gemini CLI 都能装
 - **纯文本模型可用**：CSS token 审计替代视觉识别，hex 色值、px 间距精确到原始值。多模态是加分项，不是必需品
-- **零外部依赖**：设计资产全部内置（风格/布局/交互组件/图标），无需任何外部 Skill
+- **零外部依赖**：设计资产全部内置（风格/布局/交互组件/图标/组件库/数据层/审计脚本），无需任何外部 Skill
 - **MIT 开源**：个人和商用都免费
 
 ## 快速开始
@@ -127,25 +129,32 @@ prototype-harness/
 ├── CONTRIBUTING.md                ← 贡献指南
 ├── examples/                      ← 示例原型输出
 │   └── product-manager.html       ← 服装商品管理系统（SPU+SKU CRUD）
-├── references/                    ← 编排协议 + 工具指南
+├── references/                    ← 编排协议 + 工具指南 + 组件库
 │   ├── harness.md                 ← Phase/Checkpoint 编排框架
-│   ├── style-gallery.html         ← 设计风格视觉预览
-│   ├── layout-gallery.html        ← 布局方向视觉预览
-│   ├── interaction-patterns.html  ← 交互组件参考
+│   ├── style-gallery.html         ← 15 种设计风格视觉预览
+│   ├── layout-gallery.html        ← 7 种布局方向视觉预览
+│   ├── interaction-patterns.html  ← 27 类交互组件参考
+│   ├── component-starter-kit.html ← NEW: 15 个可复用 B 端组件代码片段
 │   ├── kitchen-sink.html          ← 风格/布局/场景全量组合预览
 │   ├── icon-reference.md          ← 42 B 端 SVG 图标库
 │   ├── design-philosophies.md     ← 风格决策树
 │   ├── design-md-guide.md         ← DESIGN.md 规范使用指南
 │   ├── excalidraw-guide.md        ← Excalidraw 信息架构指南
-│   └── interview-script.md        ← 面试话术模板
+│   ├── interview-script.md        ← 面试话术模板（v2.4.0 量化升级）
+│   ├── design-tokens.css          ← NEW: 标准化 CSS token 变量
+│   ├── quality-check.js           ← NEW: 13 项自动化品质审计脚本
+│   ├── data-layer.js              ← NEW: 标准化 localStorage ORM
+│   └── theme-switcher.js          ← NEW: 运行时主题热切换
 ├── templates/                     ← 模板
 │   ├── brief.md                   ← 需求 Brief 模板
 │   ├── DESIGN.md                  ← 设计 token 模板
 │   ├── review.md                  ← 质检报告模板
+│   ├── component-spec.md          ← NEW: 工程交接组件规格文档模板
 │   └── react-scaffold/            ← Vite + React + Tailwind 脚手架
 ├── scripts/                       ← 工具脚本
 │   ├── setup.sh                   ← 环境检测
 │   ├── extract-tokens.py          ← CSS token 提取
+│   ├── generate_tokens_css.py     ← NEW: DESIGN.md → design-tokens.css 生成器
 │   └── generate_style_gallery.py  ← 风格画廊生成器
 └── .github/                       ← 社区模板
     ├── ISSUE_TEMPLATE/
@@ -181,6 +190,16 @@ B 端产品原型：后台管理系统、SaaS 工具、数据看板、配置平�
 ### 和 Figma/Sketch 有什么区别？
 
 Figma 是设计工具，出的是设计稿。prototype-harness 出的是**可交互的 HTML 原型**——你在浏览器里点按钮、填表单、看状态切换。适合面试展示、团队评审、开发参考。
+
+v2.4.0 起，交付物还包括**工程交接规格**（component-spec.md）——组件 states/props/数据契约/无障碍要求一目了然，开发团队不用反复确认设计意图。
+
+### 原型验证完后怎么给开发团队？
+
+运行 quality-check.js 拿到品质审计报告（13 项自动化检查），Phase 8 会自动生成 component-spec.md——包含所有组件的设计 token、状态列表、数据字段、交互行为。开发者可以直接对照实现。详见 `templates/component-spec.md`。
+
+### 怎么证明原型品质不是「我觉得好」？
+
+在浏览器 console 注入 `references/quality-check.js`，执行 `runQualityCheck()`。13 项自动检查包括：CSS token 合规率、emoji 检测、交互 handler 覆盖率、状态覆盖数、触控目标尺寸等。输出结构化 JSON——面试时可以说「token 合规率 100%，ARIA 覆盖率 94%」而不是「我觉得做得不错」。
 
 ### 一定要用 Agent 推荐的风格吗？我想用自己的设计规范。
 
