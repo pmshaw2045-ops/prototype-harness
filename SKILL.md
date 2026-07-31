@@ -7,7 +7,7 @@ description: |
   不支持：后台管理系统表单生成、通用 Web App、游戏界面。
   Agent-agnostic：支持 Claude Code / Codex / Cursor / Hermes / Gemini CLI 等。
   完全自给自足——不依赖任何外部 Skill 安装。纯文本模型可用，无需多模态。
-version: 2.4.0
+version: 2.5.0
 ---
 
 # Prototype Harness
@@ -15,7 +15,7 @@ version: 2.4.0
 > 在你的 Agent 里描述你的产品需求，拿回一份能交付的高质量 B 端原型。
 >
 > 不是「AI 做的还行」那种水平——是每个设计决策都有理由、每个 token 都可追溯。
-> v2.4.0：新增品质自动审计 + 可复用组件库 + 标准化数据层 + 工程交接规格 + 面试话术量化。
+> v2.5.0：品质自动审计 + 可复用组件库 + 标准化数据层 + 工程交接规格 + 设计资产全面扩充（16 风格 / 40 交互 / 67 图标）。
 
 ---
 
@@ -49,12 +49,12 @@ version: 2.4.0
 
 | 资产 | 内容 | 使用阶段 |
 |------|------|----------|
-| `references/style-gallery.html` | 15 种 B 端风格 + Surface 对照表 + 暗色预览 | Phase 3 / Checkpoint 1 |
+| `references/style-gallery.html` | 16 种 B 端风格（含 Chinese Enterprise 政务风 + Financial Dashboard + Notion Hybrid）+ Surface 对照表 + 暗色预览 | Phase 3 / Checkpoint 1 |
 | `references/layout-gallery.html` | 7 种布局方向 + 场景对照表 | Phase 3 / Checkpoint 1 |
 | `references/kitchen-sink.html` | 风格/布局/场景全量组合预览（GitHub hero 展示页） | Phase 0 / 对外展示 |
-| `references/interaction-patterns.html` | 27 类交互组件（含 AI-native + ⌘K + 无障碍） | Phase 4 / Phase 5 |
+| `references/interaction-patterns.html` | 40 类交互组件（v2.5：+内联编辑/日期选择/右键菜单/折叠面板/树形/时间线/面包屑/骨架变体/富文本/无限滚动/快捷键/通知中心） | Phase 4 / Phase 5 |
 | `references/component-starter-kit.html` | 15 个可复用 B 端组件代码片段（可直接复制） | Phase 4 / Phase 5 |
-| `references/icon-reference.md` | 42 B 端 SVG 图标库（Phosphor Icons 风格，fill 实心） | Phase 4 / Phase 5 |
+| `references/icon-reference.md` | 67 B 端 SVG 图标库（Phosphor 42 + IconPark 25） | Phase 4 / Phase 5 |
 | `references/design-tokens.css` | 标准化 CSS token 变量（由 generate_tokens_css.py 生成） | Phase 4 / Phase 5 |
 | `references/quality-check.js` | 自动化品质审计脚本（13 项检查，浏览器 console 运行） | Phase 6 |
 | `references/data-layer.js` | 标准化 localStorage ORM（CRUD + 分页 + 种子数据） | Phase 5 |
@@ -71,6 +71,11 @@ version: 2.4.0
 | `references/gallery-generation-pattern.md` | Gallery HTML 文件生成反模式 | 修改画廊文件前必读 |
 | `references/b2b-design-trends-2025-2026.md` | 2025-2026 B 端设计趋势调研笔记 | Phase 3 设计定调参考 |
 | `references/spu-sku-drawer-pattern.md` | SPU+SKU 右侧抽屉表单模式（服装类目示例） | Phase 4 参考 |
+| `references/icon-library-expansion.md` | 图标库扩充策略：IconPark 混合集成指南（v2.5） | 图标库维护 |
+| `references/interaction-audit-methodology.md` | 交互模式缺口审计方法论（v2.5） | 资产审查 |
+
+---
+
 ## 工作流
 
 严格按 Phase 顺序推进。每个 Phase 完成后确认产物落盘，Checkpoint 必须等用户逐项答复后才继续。

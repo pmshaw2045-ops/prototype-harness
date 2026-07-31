@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.5.0] — 2026-07-31
+
+### Added
+- 设计资产全面扩充：风格 15→16（找回 Financial Dashboard + Notion Hybrid）、交互 27→40（+13：内联编辑/日期选择/右键菜单/折叠面板/树形/时间线/面包屑/骨架变体/富文本/无限滚动/快捷键/通知中心）、图标 42→67（+25 IconPark）
+- Chinese Enterprise 中式企业风格（政务系统/国企OA：藏蓝主色 + 红色强调 + 方正字体）
+- `references/icon-library-expansion.md`：图标库扩充策略（IconPark 混合集成指南）
+- `references/interaction-audit-methodology.md`：交互模式缺口审计方法论
+
+### Fixed
+- style-gallery 生成器回归：重跑时丢失 Financial Dashboard + Notion Hybrid，已从 git 历史找回并补回生成器（现 16 风格完整）
+- SKILL.md 版本号与真实资产数字同步（16 风格 / 40 交互 / 67 图标）
+
 ## [2.4.0] — 2026-07-31
 
 ### Added
